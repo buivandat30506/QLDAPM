@@ -37,7 +37,7 @@ def main():
     run(['docker','compose','version'])
     if not args.skip_build:run(compose+['build','app'])
     run(compose+['run','--rm','--no-deps','-e','COMPOSER_HOME=/tmp/composer','app','composer','install','--prefer-dist','--no-interaction'])
-    node=['docker','run','--rm','--user',values['LOCAL_UID']+':'+values['LOCAL_GID'],'--volume',str(ROOT)+':/workspace','--workdir','/workspace','node:22-bookworm-slim']
+    node=['docker','run','--rm','--user',values['LOCAL_UID']+':'+values['LOCAL_GID'],'--env','npm_config_cache=/tmp/npm-cache','--volume',str(ROOT)+':/workspace','--workdir','/workspace','node:22-bookworm-slim']
     run(node+['npm','ci','--no-audit','--no-fund'])
     run(node+['npm','run','assets'])
     run(compose+['up','-d','--wait','db1','db2','db3','mailpit'])
