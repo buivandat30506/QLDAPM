@@ -45,6 +45,7 @@ services:
     environment: &app-environment
       APP_KEY: ${APP_KEY}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_USERNAME: airline
       DB_HOST: db2
       DB1_HOST: db1
       DB3_HOST: db3
@@ -62,6 +63,7 @@ services:
     environment:
       APP_KEY: ${APP_KEY}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_USERNAME: airline
       DB_HOST: db2
       DB1_HOST: db1
       DB3_HOST: db3
