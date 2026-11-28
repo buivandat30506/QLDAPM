@@ -4,8 +4,8 @@ document.querySelectorAll('.m02 form').forEach(form=>{
     const sync=()=>{
         const option=route?.selectedOptions[0];
         const origin=option?.dataset.origin||form.dataset.fixedOrigin;
-        form.querySelectorAll('[data-origin-zone]').forEach(el=>el.textContent=option?.dataset.originZone||el.textContent);
-        form.querySelectorAll('[data-destination-zone]').forEach(el=>el.textContent=option?.dataset.destinationZone||el.textContent);
+        form.querySelectorAll('[data-origin-zone]:not(option)').forEach(el=>el.textContent=option?.dataset.originZone||el.textContent);
+        form.querySelectorAll('[data-destination-zone]:not(option)').forEach(el=>el.textContent=option?.dataset.destinationZone||el.textContent);
         if(gate){Array.from(gate.options).forEach(o=>{if(o.dataset.airport){o.hidden=o.dataset.airport!==origin;o.disabled=o.hidden;if(o.hidden&&o.selected)o.selected=false;}});if(!gate.selectedOptions.length)gate.value='';}
     };
     route?.addEventListener('change',sync);if(route||form.dataset.fixedOrigin)sync();

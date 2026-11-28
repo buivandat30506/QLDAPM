@@ -1,0 +1,3 @@
+DHT sensor library
+Adafruit BMP085 Library
+LiquidCrystal I2C
