@@ -18,13 +18,25 @@ abstract class TestCase extends BaseTestCase
             if (config("database.connections.$node.database") !== 'airline_test' || config("database.connections.$node.username") !== 'airline_test') {
                 throw new \RuntimeException('Refusing to modify a non-test database');
             }
-            Schema::connection($node)->disableForeignKeyConstraints();
-            foreach (Schema::connection($node)->getTableListing('airline_test', schemaQualified: false) as $table) {
-                if ($table !== 'migrations') {
-                    DB::connection($node)->table($table)->truncate();
+        }
+        $cleared = [];
+        foreach (['ops', 'mysql', 'finance'] as $node) {
+            $db = DB::connection($node);
+            $identity = implode(':', [$db->getConfig('host'), $db->getConfig('port'), $db->getDatabaseName()]);
+            if (isset($cleared[$identity])) continue;
+            $cleared[$identity] = true;
+            $schema = $db->getSchemaBuilder();
+            $schema->disableForeignKeyConstraints();
+            try {
+                foreach ($schema->getTableListing('airline_test', schemaQualified: false) as $table) {
+                    if ($table !== 'migrations') {
+                        // Listings return physical names; bypass logical journal aliases.
+                        $db->statement('TRUNCATE TABLE `'.str_replace('`', '``', $table).'`');
+                    }
                 }
+            } finally {
+                $schema->enableForeignKeyConstraints();
             }
-            Schema::connection($node)->enableForeignKeyConstraints();
         }
         $this->seed();
         if (Schema::connection('ops')->hasTable('infrastructure_types')) {

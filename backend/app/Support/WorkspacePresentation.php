@@ -2,13 +2,14 @@
 
 namespace App\Support;
 
+use App\Modules\Operations\InfrastructureCompatibility;
 use Illuminate\Support\Facades\DB;
 
 class WorkspacePresentation
 {
     private array $maps = [];
 
-    public function __construct(array $tables)
+    public function __construct(array $tables, private ?string $section = null)
     {
         $rows = collect($tables)->flatMap(fn ($t) => $t['rows']->items());
         $ids = fn (array $fields) => $rows->flatMap(fn ($r) => array_map(fn ($k) => $r->$k ?? null, $fields))->filter()->unique()->values();
@@ -16,14 +17,18 @@ class WorkspacePresentation
         $this->maps['aircraft_id'] = DB::connection('ops')->table('aircraft')->whereIn('id', $ids(['aircraft_id']))->pluck('registration', 'id')->all();
         $this->maps['crew_member_id'] = DB::connection('ops')->table('crew_members')->whereIn('id', $ids(['crew_member_id']))->pluck('name', 'id')->all();
         $this->maps['resource_id'] = DB::connection('ops')->table('airport_resources')->whereIn('id', $ids(['resource_id']))->get()->mapWithKeys(fn ($r) => [$r->id => $r->airport_code.' · '.$r->code])->all();
-        if (app(\App\Modules\Operations\InfrastructureCompatibility::class)->ready()) {
+        if (app(InfrastructureCompatibility::class)->ready()) {
             $this->maps['resource_id'] = DB::connection('ops')->table('airport_resources as r')->leftJoin('airport_infrastructure as i', 'i.id', '=', 'r.infrastructure_id')->whereIn('r.id', $ids(['resource_id']))->get(['r.*', 'i.name'])->mapWithKeys(fn ($r) => [$r->id => $r->airport_code.' · '.InfrastructureDisplay::name($r)])->all();
         }
         $bookings = DB::table('bookings')->whereIn('id', $ids(['booking_id', 'source_booking_id', 'target_booking_id']))->pluck('reference', 'id')->all();
         foreach (['booking_id', 'source_booking_id', 'target_booking_id'] as $field) {
             $this->maps[$field] = $bookings;
         }
-        $users = DB::table('users')->whereIn('id', $ids(['created_by', 'approved_by', 'assigned_by', 'assigned_to', 'completed_by', 'released_by', 'requested_by', 'closed_by', 'actor_id']))->pluck('name', 'id')->all();
+        $users = DB::table('users')->whereIn('id', $ids(['created_by', 'approved_by', 'assigned_by', 'assigned_to', 'completed_by', 'released_by', 'requested_by', 'closed_by', 'actor_id']))
+            ->get(['id', 'name', 'role', 'airport_code'])
+            ->mapWithKeys(fn ($user) => [$user->id => in_array($this->section, ['disruptions', 'recovery'], true)
+                ? ProductText::operationalActor($user->name, $user->role, $user->airport_code)
+                : $user->name])->all();
         foreach (['created_by', 'approved_by', 'assigned_by', 'assigned_to', 'completed_by', 'released_by', 'requested_by', 'closed_by', 'actor_id'] as $field) {
             $this->maps[$field] = $users;
         }
@@ -32,10 +37,13 @@ class WorkspacePresentation
     public function cell(string $key, $value): string
     {
         if ($key === 'reason') {
-            return ProductText::reason($value) ?: '—';
+            return (in_array($this->section, ['disruptions', 'recovery'], true) ? ProductText::operationalReason($value) : ProductText::reason($value)) ?: '—';
         }
         if ($value === null || $value === '') {
             return '—';
+        }
+        if ($key === 'status' && in_array($this->section, ['disruptions', 'recovery'], true)) {
+            return ProductText::approvalStatus($value);
         }
         if (isset($this->maps[$key])) {
             return $this->maps[$key][$value] ?? ((string) $value === '0' ? 'Hệ thống' : '—');

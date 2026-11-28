@@ -120,7 +120,7 @@ class SidebarWorkflowTest extends TestCase
         $this->assertSame('Đối soát doanh thu', $context['label']);
         $this->assertSame(['/workspace/revenue'], array_column($context['links'], 'href'));
         $crew = StaffNavigation::context($this->user('crew_scheduler'), Request::create('/workspace/recovery'));
-        $this->assertSame('Gián đoạn và phục hồi', $crew['label']);
+        $this->assertSame('Điều chỉnh chuyến bay', $crew['label']);
         $this->assertSame(['/workspace/recovery'], array_column($crew['links'], 'href'));
     }
 }

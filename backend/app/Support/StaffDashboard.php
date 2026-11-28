@@ -17,7 +17,7 @@ class StaffDashboard
             ['/workspace/catalog?flow=routes', 'Đường bay', 'Danh mục đường bay và các thay đổi chờ duyệt.', ['data_admin']],
             ['/workspace/planning', 'Đường bay và lịch bay', 'Kế hoạch định kỳ, phát sinh, kiểm tra và công bố lịch.', ['data_admin', 'operations', 'ops_manager']],
             ['/workspace/operations/flights', 'Điều hành chuyến bay', 'Theo dõi khai thác, cập nhật trạng thái và nhật ký.', ['operations', 'ops_manager']],
-            ['/workspace/disruptions', 'Gián đoạn và phục hồi', 'Đề nghị, kiểm tra và phê duyệt thay đổi khai thác.', ['operations', 'ops_manager']],
+            ['/workspace/disruptions', 'Điều chỉnh chuyến bay', 'Đề nghị, kiểm tra và phê duyệt thay đổi khai thác.', ['operations', 'ops_manager']],
             ['/plan', 'Đặt chuyến đi', 'Tìm chuyến và thực hiện đặt chỗ.', Access::ROLES],
         ] as [$url, $title, $description, $roles]) {
             if (Access::allows($u, ...$roles)) {
@@ -68,6 +68,57 @@ class StaffDashboard
             $add('Phương án chờ duyệt', $ops->table('flight_changes')->whereIn('flight_id', (clone $flights)->select('id'))->where('status', 'PENDING')->count(), '/workspace/recovery');
         }
 
-        return compact('tiles', 'kpis', 'kpiLinks');
+        $updatedAt = Carbon::now('Asia/Ho_Chi_Minh');
+        $canViewOperations = Access::allows($u, 'operations', 'ops_manager');
+        $statusCounts = collect();
+        $upcoming = collect();
+        $volume = [];
+        $metrics = [];
+        $queue = [];
+        foreach ($kpis as $label => $count) {
+            if (str_contains($label, 'chờ duyệt')) {
+                $queue[] = ['label' => $label, 'count' => $count, 'url' => $kpiLinks[$label]];
+            }
+        }
+        if ($canViewOperations) {
+            $start = $updatedAt->copy()->startOfDay()->utc();
+            $end = $start->copy()->addDay();
+            $today = (clone $flights)->whereNotNull('published_at')
+                ->where('departure', '>=', $start)->where('departure', '<', $end);
+            $statusCounts = (clone $today)->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')->pluck('total', 'status');
+            $total = (int) $statusCounts->sum();
+            $active = (int) $statusCounts->only(['BOARDING', 'GATE_CLOSED', 'DEPARTED'])->sum();
+            $completed = (int) $statusCounts->get('ARRIVED', 0);
+            $delayed = (int) $statusCounts->get('DELAYED', 0);
+            $cancelled = (int) $statusCounts->get('CANCELLED', 0);
+            $url = '/workspace/operations/flights';
+            $metrics = [
+                ['label' => 'Chuyến bay hôm nay', 'value' => $total, 'note' => 'Đã công bố · theo giờ khởi hành', 'tone' => 'blue', 'url' => $url],
+                ['label' => 'Đang khai thác', 'value' => $active, 'note' => 'Đón khách, đóng cửa hoặc đã khởi hành', 'tone' => 'teal', 'url' => $url],
+                ['label' => 'Đã hoàn thành', 'value' => $completed, 'note' => 'Chuyến bay đã hạ cánh', 'tone' => 'green', 'url' => $url],
+                ['label' => 'Chuyến cần chú ý', 'value' => $delayed + $cancelled, 'note' => $delayed.' chậm chuyến · '.$cancelled.' đã hủy', 'tone' => 'amber', 'url' => $url],
+            ];
+            $upcoming = (clone $today)->where('departure', '>=', $updatedAt->copy()->utc())
+                ->whereNotIn('status', ['DEPARTED', 'ARRIVED', 'CANCELLED'])
+                ->orderBy('departure')->orderBy('id')->limit(6)
+                ->get(['id', 'number', 'origin', 'destination', 'departure', 'gate', 'status']);
+            // Bucket planned departures in Vietnam time without database-specific timezone functions.
+            $departures = (clone $today)->pluck('departure');
+            for ($hour = 0; $hour < 24; $hour += 4) {
+                $count = $departures->filter(function ($departure) use ($hour) {
+                    $localHour = Carbon::parse($departure, 'UTC')->tz('Asia/Ho_Chi_Minh')->hour;
+                    return $localHour >= $hour && $localHour < $hour + 4;
+                })->count();
+                $volume[] = ['label' => sprintf('%02d–%02dh', $hour, $hour + 4), 'count' => $count];
+            }
+        } else {
+            foreach (array_slice($kpis, 0, 4, true) as $label => $count) {
+                $metrics[] = ['label' => $label, 'value' => $count, 'note' => 'Trong phạm vi được phân quyền', 'tone' => 'blue', 'url' => $kpiLinks[$label]];
+            }
+        }
+        $queueTotal = array_sum(array_column($queue, 'count'));
+
+        return compact('tiles', 'kpis', 'kpiLinks', 'updatedAt', 'canViewOperations', 'metrics', 'statusCounts', 'upcoming', 'volume', 'queue', 'queueTotal');
     }
 }

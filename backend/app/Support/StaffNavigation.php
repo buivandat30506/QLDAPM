@@ -63,7 +63,7 @@ final class StaffNavigation
                 ]),
                 $item('operations', 'Điều hành chuyến bay', 'departure', [
                     $flow('scheduling', 'monitoring'),
-                    $withRelated($workspace('disruptions', 'Gián đoạn và phục hồi'), [
+                    $withRelated($workspace('disruptions', 'Điều chỉnh chuyến bay'), [
                         $workspace('disruptions', 'Xử lý chậm / hủy chuyến'),
                         $workspace('recovery', 'Đổi tàu & tổ bay'),
                         $workspace('passenger-recovery', 'Hỗ trợ khách bị gián đoạn'),

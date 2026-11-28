@@ -84,7 +84,7 @@ class WorkspaceForms
                     $field['label'] = 'Lịch sử dụng cần gỡ';
                 }
                 if ($name === 'disruption_id') {
-                    $options = $ops->table('disruptions')->whereIn('flight_id', $flightRows->pluck('id'))->where('status', 'PENDING')->get()->mapWithKeys(fn ($p) => [$p->id => Ui::label($p->type).' · '.($flightLabels[$p->flight_id] ?? '').' · '.$p->reason])->all();
+                    $options = $ops->table('disruptions')->whereIn('flight_id', $flightRows->pluck('id'))->where('status', 'PENDING')->get()->mapWithKeys(fn ($p) => [$p->id => Ui::label($p->type).' · '.($flightLabels[$p->flight_id] ?? '').' · '.ProductText::operationalReason($p->reason)])->all();
                     $field['label'] = 'Phương án chờ duyệt';
                 }
                 if ($name === 'case_id') {

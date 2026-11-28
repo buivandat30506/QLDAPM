@@ -27,7 +27,8 @@ final class M02Fixtures
     {
         abort_unless(app()->environment(['local', 'testing']) && config('m02.local_fixtures_enabled'), 403, 'Cần local/test và AIRLINE_M02_FIXTURES=true cho lệnh chuẩn bị M02.');
         foreach (['ops' => ['db1'], 'mysql' => ['db2'], 'finance' => ['db3']] as $node => $hosts) {
-            abort_unless(in_array(config("database.connections.$node.host"), array_merge($hosts, ['localhost', '127.0.0.1', '::1']), true) && in_array(config("database.connections.$node.database"), ['airline', 'airline_test', CorePruning::TARGET], true), 403, 'Chỉ chạy trên database cục bộ riêng.');
+            $xamppSchema = ['ops' => 'airline_ops', 'mysql' => 'airline_commerce', 'finance' => 'airline_finance'][$node];
+            abort_unless(in_array(config("database.connections.$node.host"), array_merge($hosts, ['localhost', '127.0.0.1', '::1']), true) && in_array(config("database.connections.$node.database"), ['airline', 'airline_test', CorePruning::TARGET, $xamppSchema], true), 403, 'Chỉ chạy trên database cục bộ riêng.');
         }
         abort_unless(config('payments.mode') === 'mock' && config('payments.bank.mode') === 'mock' && in_array(config('mail.mailers.smtp.host'), ['mailpit', '127.0.0.1', 'localhost'], true), 403, 'Cần thanh toán mock và Mailpit cục bộ.');
     }

@@ -1,6 +1,6 @@
 # Airline Smart
 
-Hệ thống quản lý hàng không với khu vực khách hàng, bàn làm việc nhân viên và quản trị tài khoản. PHP 8.4, Laravel 12, Blade/Bootstrap và ba MySQL server độc lập.
+Hệ thống quản lý hàng không với khu vực khách hàng, bàn làm việc nhân viên và quản trị tài khoản. PHP 8.4+, Laravel 12, Blade/Bootstrap và một database `airline` trên MySQL/MariaDB của XAMPP.
 
 Phạm vi hiện tại tập trung **M01–M03, Dashboard và Đặt chuyến đi**. Các màn hình quản trị độc lập ngoài phạm vi giữ điều hướng và hiển thị trạng thái rỗng; các phụ thuộc khai thác, đặt chỗ và thanh toán vẫn hoạt động. Xem [báo cáo phạm vi, dữ liệu bảo toàn và kiểm thử](docs/airline-smart-m01-m03-scope-reduction-report.md).
 
@@ -28,24 +28,26 @@ Giao diện dùng trạng thái và tên nghiệp vụ tiếng Việt. Các mã 
 
 [Ảnh bàn làm việc](docs/screenshots/staff-dashboard.png) · [Phục vụ hành khách](docs/screenshots/passenger-desk.png) · [Thẻ lên tàu](docs/screenshots/boarding-pass.png).
 
-## Cài và khởi động
+## Khởi động hằng ngày
 
-Cần **Docker Desktop/Engine với Compose v2 và Python 3.10+**. Bản cài mặc định tạo dữ liệu demo đầy đủ, gồm 22 sân bay và đủ 10 loại hạ tầng ở từng sân bay, lịch bay, tổ bay, vé, giao dịch mock và kế hoạch định kỳ M02. [Hướng dẫn chạy trên máy khác](docs/portable-demo.md).
+1. Mở XAMPP Control Panel, bật **MySQL**.
+2. Tại thư mục dự án chạy:
 
-```text
-git clone --branch feature/vinh --single-branch https://github.com/buivandat30506/QLDAPM.git
-cd QLDAPM
-python scripts/demo.py
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 start
 ```
 
-Linux/macOS dùng `python3 scripts/demo.py` hoặc `bash scripts/setup.sh`; Windows có thể dùng `python scripts/demo.py` hoặc `scripts/setup.ps1`. PHP/Composer/Node/MySQL chạy trong Docker, không cần cài riêng trên máy. Lần đầu cần Internet và thời gian tạo dữ liệu. Script tạo cấu hình riêng, giữ nguyên APP_KEY/mật khẩu cũ, cài theo lockfile, áp dụng migration và tạo dữ liệu mô phỏng có kiểm chứng trước khi khởi động web cổng **8000**, Mailpit **8025** và các worker. Đăng nhập `demo.admin@airline.test`, mật khẩu là `LOCAL_DEMO_PASSWORD` trong `backend/.env` của máy đó. Dùng `--minimal` nếu chủ động muốn ứng dụng trống thay vì demo. Database đã có dữ liệu riêng sẽ không bị ghi đè. Khi khởi động lại:
+Mở http://localhost:8000. Script chạy web, worker nghiệp vụ và worker email bằng PHP XAMPP, ở nền. Không cần Apache để chạy web cổng 8000. Bật thêm Apache nếu muốn mở http://localhost/phpmyadmin để xem database.
 
-```bash
-docker compose --env-file backend/.env up -d db1 db2 db3 mailpit app worker mail-worker
-curl --fail http://127.0.0.1:8000/health/ready
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 status
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 stop
 ```
 
-Đây là runtime phát triển. Để phục vụ công khai, cần tên miền HTTPS, web runtime phù hợp và cấu hình nhà cung cấp theo [hướng dẫn triển khai](docs/deployment.md). Bản local dùng Mailpit và Mock nên không cần credential bên ngoài. [Hướng dẫn sử dụng local](docs/local-usage.md).
+Lệnh stop chỉ dừng các tiến trình PHP do script tạo, kiểm tra PID, đường dẫn PHP và thời điểm khởi động; MySQL XAMPP vẫn chạy. Chạy start nhiều lần không tạo worker trùng. Nếu XAMPP nằm ở chỗ khác, thêm `-Xampp 'D:\xampp'` cho cả start/status/stop.
+
+
+[Database chung airline: cấu hình, tên bảng và sao lưu](docs/single-database.md)
 
 ## Khởi tạo người quản trị và dữ liệu kinh doanh
 
@@ -61,20 +63,18 @@ Quản lý danh mục tạo sân bay, đường bay và tài nguyên. Đội tà
 
 ## Email, thu và hoàn tiền
 
-Mailpit nhận email đăng ký/OTP/khôi phục mật khẩu và thông báo trên local. VNPay/MoMo Mock không gọi cổng ngoài. Thiết lập SMTP thật, merchant Sandbox/live và tài khoản nhận chuyển khoản trong cấu hình máy chủ theo [deployment.md](docs/deployment.md). Không lưu khóa bí mật vào Git. Trang **Email & thanh toán** dành cho quản trị viên cho biết dịch vụ nào đã có cấu hình.
+Runtime XAMPP ghi email đăng ký/OTP/khôi phục mật khẩu vào `backend/storage/logs/laravel.log` bằng `MAIL_MAILER=log`. VNPay/MoMo Mock không gọi cổng ngoài. Có thể cấu hình SMTP thật khi cần gửi email. Trang **Email & thanh toán** dành cho quản trị viên cho biết dịch vụ nào đã có cấu hình. Xem [hướng dẫn database chung](docs/single-database.md).
 
 Chuyển khoản chỉ xuất vé sau khi tài chính đối chiếu sao kê. VNPay/MoMo chỉ xác nhận bằng IPN đã kiểm tra chữ ký/số tiền. Hoàn tiền thật qua chuyển khoản ngân hàng: tài chính phê duyệt và người khác xác nhận chi; chưa có hoàn tự động vào ví/thẻ. Worker ghi nhận từng bước, thử lại khi mất kết nối và chống xử lý trùng.
 
 ## Kiểm thử và sao lưu
 
-```bash
-./scripts/test.sh
-./scripts/e2e.sh
-./scripts/e2e.sh tests/e2e/portals.spec.js
-./scripts/backup.sh
-./scripts/restore-test.sh backups/THU_MUC_DA_TAO
+```powershell
+cd backend
+E:\xampp\php\php.exe tools\verify-xampp.php
+E:\xampp\php\php.exe vendor\phpunit\phpunit\phpunit tests\Unit\DatabaseTopologyTest.php
 ```
 
-Test/E2E dùng riêng user/schema `airline_test` trên ba node; không chạy đồng thời với nhau hoặc restore. Dữ liệu mẫu và simulator chỉ bật trong kiểm thử. E2E có web/worker riêng, Chromium và CSRF thật; tự xóa dịch vụ test sau chạy. Backup ignored/quyền riêng, không globally atomic; giữ APP_KEY riêng. Restore chỉ ghi vào DB test.
+Lệnh verify chỉ đọc dữ liệu, kiểm tra đủ bảng và khóa ngoại. Kiểm thử readiness dùng mock, không sửa database. Feature test chỉ chạy bằng user/database `airline_test`, không dùng database làm việc `airline`. Bản sao SQL mới và bằng chứng đối chiếu nằm trong `backups/single-database-20261114-095622/` (Git ignore). Xem [chi tiết cấu hình và khôi phục](docs/single-database.md).
 
 [Kiểm chứng](docs/validation.md) · [Kiến trúc](docs/architecture.md) · [ERD](docs/erd.md) · [Phân quyền](docs/rbac-matrix.md) · [API](docs/api.md) · [Phạm vi/giới hạn](docs/implementation-progress.md).

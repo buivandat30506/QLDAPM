@@ -71,7 +71,8 @@ class BookingService
 
     public function expire(): void
     {
-        foreach (DB::table('inventory')->pluck('flight_id') as $flight) {
+        $expiredFlights = DB::table('bookings')->select('flight_id')->where('status', 'HELD')->where('expires_at', '<=', now());
+        foreach (DB::table('inventory')->whereIn('flight_id', $expiredFlights)->pluck('flight_id') as $flight) {
             DB::transaction(function () use ($flight) {
                 $this->repo->lockInventory($flight, true);
                 $this->expireFlight($flight);

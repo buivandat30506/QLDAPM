@@ -20,7 +20,7 @@
     @if($isStaff)
         <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng nghiệp vụ">
             <div class="sidebar-brand">
-                <a class="brand" href="/staff" aria-label="Airline Smart · Bàn làm việc"><span class="brand-mark" aria-hidden="true">✈</span><span>AIRLINE<span class="brand-light"> SMART</span></span></a>
+                <a class="brand" href="/staff" aria-label="Airline Smart · Trang chủ"><span class="brand-mark" aria-hidden="true">✈</span><span>AIRLINE<span class="brand-light"> SMART</span></span></a>
                 <button type="button" class="sidebar-close" data-sidebar-toggle aria-label="Đóng menu">×</button>
             </div>
             <div class="sidebar-context"><span class="sidebar-context-label">Không gian làm việc</span><strong>{{ auth()->user()->airport_code ?: 'Toàn hệ thống' }}</strong></div>
@@ -38,9 +38,9 @@
                 @if($isStaff)<button type="button" class="sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Mở menu"><span></span><span></span><span></span></button>@endif
                 <a class="brand" href="{{ $isStaff ? '/staff' : '/home' }}"><span class="brand-mark" aria-hidden="true">✈</span><span>AIRLINE<span class="brand-light"> SMART</span></span></a>
                 <div class="nav-links">
-                    <a href="/home" @if(request()->is('home')) aria-current="page" @endif>Trang chủ</a><a href="/" @if(request()->is('/')) aria-current="page" @endif>Đặt chuyến đi</a>
+                    <a href="{{ $isStaff ? '/staff' : '/home' }}" @if(request()->is('home') || ($isStaff && request()->is('staff'))) aria-current="page" @endif>Trang chủ</a><a href="/" @if(request()->is('/')) aria-current="page" @endif>Đặt chuyến đi</a>
                     @auth
-                        @if(auth()->user()->role === 'passenger')<a href="/journeys" @if(request()->is('journeys*')) aria-current="page" @endif>Hành trình của tôi</a>@else<a href="/staff" @if(request()->is('staff')) aria-current="page" @endif>Bàn làm việc</a>@endif
+                        @if(auth()->user()->role === 'passenger')<a href="/journeys" @if(request()->is('journeys*')) aria-current="page" @endif>Hành trình của tôi</a>@endif
                         <a class="nav-icon-link" href="/workspace/notifications" aria-label="Thông báo">♧<span class="nav-icon-label">Thông báo</span></a>@if(auth()->user()->role === 'passenger')<a href="/workspace/customer">Hỗ trợ</a>@endif
                         <a class="nav-profile" href="/profile"><span class="avatar avatar-xs">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span class="nav-profile-name">{{ auth()->user()->name }}</span></a>@if(!$isStaff)<form method="post" action="/logout">@csrf<button class="btn btn-sm btn-outline-light" type="submit">Đăng xuất</button></form>@endif
                     @else<a href="/login">Đăng nhập</a><a class="btn btn-sm btn-light" href="/register">Đăng ký</a>@endauth

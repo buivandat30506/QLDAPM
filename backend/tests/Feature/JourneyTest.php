@@ -33,8 +33,21 @@ class JourneyTest extends TestCase
         return DB::table('bookings')->find($b->id);
     }
 
-    public function test_three_nodes_are_independent_and_own_the_correct_tables(): void
+    public function test_storage_connections_own_the_correct_tables(): void
     {
+        if (config('database.topology') === 'single-database') {
+            $names = [];
+            foreach (['ops' => 'flights', 'mysql' => 'bookings', 'finance' => 'payments'] as $node => $table) {
+                $names[] = DB::connection($node)->getDatabaseName();
+                $this->assertTrue(Schema::connection($node)->hasTable($table));
+                $this->assertTrue(Schema::connection($node)->hasTable('outbox'));
+            }
+            $this->assertCount(1, array_unique($names));
+            $this->assertTrue(Schema::hasTable('ops_outbox'));
+            $this->assertTrue(Schema::hasTable('finance_outbox'));
+
+            return;
+        }
         $uuids = [];
         foreach (['ops' => 'flights', 'mysql' => 'bookings', 'finance' => 'payments'] as $node => $table) {
             $uuids[] = DB::connection($node)->selectOne('SELECT @@server_uuid AS uuid')->uuid;

@@ -13,7 +13,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        \Illuminate\Database\Connection::resolverFor('mysql', function ($pdo, $database, $prefix, $config) {
+            return new \App\Database\DomainMySqlConnection($pdo, $database, $prefix, $config);
+        });
     }
 
     /**

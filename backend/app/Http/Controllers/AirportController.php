@@ -29,7 +29,7 @@ class AirportController extends Controller
         if ($request->query('flow') === 'infrastructure' && ! $request->has('source') && ! $request->expectsJson() && app(InfrastructureCompatibility::class)->ready()) {
             return app(InfrastructureController::class)->index($request, app(InfrastructureRepository::class));
         }
-        AirportWorkspace::airports($request->user(), $request->query('flow', 'airports') === 'airports');
+        $airports = AirportWorkspace::airports($request->user(), $request->query('flow', 'airports') === 'airports');
         $request->validate([
             'flow' => ['sometimes', 'required', Rule::in(['airports', 'infrastructure'])],
             'q' => 'nullable|string|max:100', 'airport' => 'nullable|regex:/^[A-Z]{3}$/',
@@ -39,7 +39,6 @@ class AirportController extends Controller
         ]);
         $flow = $request->query('flow', 'airports');
         if ($flow === 'airports') {
-            $airports = AirportWorkspace::airports($request->user(), true);
             if ($request->filled('q')) {
                 $term = '%'.addcslashes($request->query('q'), '\\%_').'%';
                 $airports->where(fn ($query) => $query->where('code', 'like', $term)->orWhere('name', 'like', $term)->orWhere('city', 'like', $term));

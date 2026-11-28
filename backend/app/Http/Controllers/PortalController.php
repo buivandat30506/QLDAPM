@@ -196,13 +196,6 @@ class PortalController extends Controller
     public function staff(Request $r)
     {
         $data = app(StaffDashboard::class)->data($r->user());
-        if ($r->user()->role === 'admin') {
-            $d = $r->validate(['q' => 'nullable|string|max:100']);
-            $data['users'] = User::query()
-                ->when($d['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%')))
-                ->orderBy('id')->paginate(15)->withQueryString();
-            $data['airports'] = DB::connection('ops')->table('airports')->get();
-        }
         return view('staff-dashboard', $data);
     }
 
@@ -227,11 +220,23 @@ class PortalController extends Controller
     {
         try {
             $nodes = [];
+            $topology = config('database.topology');
             foreach (['ops', 'mysql', 'finance'] as $node) {
-                $nodes[$node] = DB::connection($node)->selectOne('SELECT @@server_uuid AS uuid')->uuid;
+                $db = DB::connection($node);
+                $nodes[$node] = in_array($topology, ['single-server', 'single-database'], true)
+                    ? implode(':', (array) $db->selectOne('SELECT @@hostname AS host, @@port AS port, DATABASE() AS db'))
+                    : $db->selectOne('SELECT @@server_uuid AS uuid')->uuid;
+                if ($topology === 'single-database') {
+                    $schema = $db->getSchemaBuilder();
+                    foreach ([['ops' => 'airports', 'mysql' => 'users', 'finance' => 'payments'][$node], 'audit_logs', 'inbox', 'outbox'] as $table) {
+                        if (! $schema->hasTable($table)) throw new \RuntimeException('Missing storage table');
+                    }
+                }
             }
 
-            return response()->json(['status' => count(array_unique($nodes)) === 3 ? 'ok' : 'invalid_topology', 'nodes' => $nodes], count(array_unique($nodes)) === 3 ? 200 : 503);
+            $valid = count(array_unique($nodes)) === ($topology === 'single-database' ? 1 : 3);
+
+            return response()->json(['status' => $valid ? 'ok' : 'invalid_topology', 'nodes' => $nodes], $valid ? 200 : 503);
         } catch (\Throwable $e) {
             return response()->json(['status' => 'degraded'], 503);
         }

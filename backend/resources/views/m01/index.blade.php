@@ -3,6 +3,7 @@
 @section('content')
 @php($aw = \App\Support\AirportWorkspace::class)
 @php($canEdit = \App\Modules\Shared\Access::allows(auth()->user(), 'data_admin'))
+@php($statusScopes = \App\Support\AirportStatusAuthority::scopes(auth()->user()))
 <div class="airport-page" data-airport-page>
     <header class="airport-hero"><div><span class="eyebrow">M01 · Dữ liệu nền và sân bay</span><h1>Danh sách sân bay</h1><p class="subtle">Chọn sân bay để xem hồ sơ, trạng thái vận hành và cơ sở hạ tầng.</p></div>@if($canEdit)<a class="btn btn-primary" href="#airport-create">Thêm sân bay</a>@endif</header>
     <section class="airport-card">
@@ -10,7 +11,7 @@
         <div class="table-responsive"><table class="table airport-table align-middle"><caption class="visually-hidden">Danh sách sân bay và trạng thái vận hành được ghi nhận</caption><thead><tr><th>Mã sân bay</th><th>Tên sân bay</th><th>Thành phố</th><th>Múi giờ</th><th>Trạng thái vận hành</th><th>Thao tác</th></tr></thead><tbody>
             @forelse($airports as $airport)
                 @php($detail = '/workspace/catalog/airports/'.$airport->code.'?'.http_build_query($context))
-                <tr><td><strong>{{ $airport->code }}</strong></td><td><a class="airport-name" href="{{ $detail }}">{{ $airport->name }}</a></td><td>{{ $airport->city }}</td><td><span class="airport-timezone">{{ $airport->timezone }}</span></td><td><div class="airport-list-status">@include('m01.status', ['status' => $airport->operational_status ?? null])@include('m01.airport-status-time')@if(\App\Support\AirportStatusAuthority::canUpdate(auth()->user(), $airport->code))<a class="airport-status-change" href="{{ $detail.'&edit_status=1#airport-operation' }}">Đổi trạng thái</a>@endif</div></td><td><a class="airport-detail-link" href="{{ $detail }}" aria-label="Xem chi tiết sân bay {{ $airport->code }}">Xem chi tiết <span aria-hidden="true">→</span></a></td></tr>
+                <tr><td><strong>{{ $airport->code }}</strong></td><td><a class="airport-name" href="{{ $detail }}">{{ $airport->name }}</a></td><td>{{ $airport->city }}</td><td><span class="airport-timezone">{{ $airport->timezone }}</span></td><td><div class="airport-list-status">@include('m01.status', ['status' => $airport->operational_status ?? null])@include('m01.airport-status-time')@if(in_array('*', $statusScopes, true) || in_array($airport->code, $statusScopes, true))<a class="airport-status-change" href="{{ $detail.'&edit_status=1#airport-operation' }}">Đổi trạng thái</a>@endif</div></td><td><a class="airport-detail-link" href="{{ $detail }}" aria-label="Xem chi tiết sân bay {{ $airport->code }}">Xem chi tiết <span aria-hidden="true">→</span></a></td></tr>
             @empty<tr><td colspan="6"><div class="airport-empty"><strong>{{ request('q') ? 'Không tìm thấy sân bay' : 'Chưa có sân bay' }}</strong><p>{{ request('q') ? 'Thử mã, tên hoặc thành phố khác.' : 'Chưa có dữ liệu trong phạm vi truy cập của bạn.' }}</p></div></td></tr>@endforelse
         </tbody></table></div>
         <div class="airport-pagination"><span>{{ $airports->total() }} sân bay</span>{{ $airports->links('pagination::bootstrap-5') }}</div>

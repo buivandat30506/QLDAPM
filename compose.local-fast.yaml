@@ -1,0 +1,13 @@
+# Use scripts/local-fast.py to populate the Linux volume before starting.
+services:
+  app:
+    volumes:
+      - local-vendor:/app/vendor
+  worker:
+    volumes:
+      - local-vendor:/app/vendor
+  mail-worker:
+    volumes:
+      - local-vendor:/app/vendor
+volumes:
+  local-vendor:

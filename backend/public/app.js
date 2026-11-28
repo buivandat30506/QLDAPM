@@ -473,14 +473,32 @@ document.querySelectorAll('[data-camera-scan]').forEach((button) => button.addEv
 (() => {
   const body = document.body;
   const toggles = [...document.querySelectorAll('[data-sidebar-toggle]')];
+  const sidebar = document.getElementById('app-sidebar');
+  const sidebarTrigger = document.querySelector('.sidebar-toggle');
+  const mobileSidebar = matchMedia('(max-width: 800px)');
+  let desktopSidebarOpen = true;
+  const sidebarIsOpen = () => mobileSidebar.matches ? body.classList.contains('sidebar-open') : !body.classList.contains('sidebar-collapsed');
   const setSidebar = (open) => {
-    body.classList.toggle('sidebar-open', open);
-    toggles.forEach((toggle) => { if (toggle.hasAttribute('aria-expanded')) toggle.setAttribute('aria-expanded', String(open)); });
-    body.style.overflow = open && matchMedia('(max-width: 800px)').matches ? 'hidden' : '';
+    if (!sidebar) return;
+    body.classList.toggle('sidebar-open', mobileSidebar.matches && open);
+    if (!mobileSidebar.matches) {
+      desktopSidebarOpen = open;
+      body.classList.toggle('sidebar-collapsed', !open);
+    }
+    if (!open && sidebar.contains(document.activeElement)) sidebarTrigger?.focus();
+    sidebar.inert = !open;
+    toggles.forEach((toggle) => {
+      if (toggle.hasAttribute('aria-expanded')) {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+      }
+    });
   };
-  toggles.forEach((toggle) => toggle.addEventListener('click', (event) => { event.preventDefault(); setSidebar(!body.classList.contains('sidebar-open')); }));
-  document.querySelectorAll('#app-sidebar a').forEach((link) => link.addEventListener('click', () => setSidebar(false)));
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSidebar(false); });
+  setSidebar(!mobileSidebar.matches);
+  mobileSidebar.addEventListener('change', () => setSidebar(mobileSidebar.matches ? false : desktopSidebarOpen));
+  toggles.forEach((toggle) => toggle.addEventListener('click', (event) => { event.preventDefault(); setSidebar(!sidebarIsOpen()); }));
+  document.querySelectorAll('#app-sidebar a').forEach((link) => link.addEventListener('click', () => { if (mobileSidebar.matches) setSidebar(false); }));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && sidebarIsOpen()) setSidebar(false); });
   document.addEventListener('click', (event) => {
     const close = event.target.closest('[data-dismiss-alert]');
     if (close) close.closest('.alert')?.remove();

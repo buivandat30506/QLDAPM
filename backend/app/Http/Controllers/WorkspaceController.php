@@ -154,7 +154,7 @@ class WorkspaceController extends Controller
         }
 
         if ($section === 'disruptions') {
-            $dataset('Phương án xử lý gián đoạn', $ops->table('disruptions')->whereIn('flight_id', array_keys($flights)), ['id' => 'ID', 'flight_id' => 'Chuyến', 'type' => 'Loại', 'reason' => 'Nguyên nhân', 'delay_minutes' => 'Phút trễ', 'status' => 'Phê duyệt', 'created_by' => 'Người lập', 'approved_by' => 'Người duyệt']);
+            $dataset('Phương án điều chỉnh chuyến bay', $ops->table('disruptions')->whereIn('flight_id', array_keys($flights)), ['id' => 'ID', 'flight_id' => 'Chuyến bay', 'type' => 'Loại điều chỉnh', 'reason' => 'Nguyên nhân', 'delay_minutes' => 'Chậm (phút)', 'status' => 'Trạng thái phê duyệt', 'created_by' => 'Người đề xuất', 'approved_by' => 'Người phê duyệt']);
             if ($u->role === 'operations' || $isAdmin) {
                 $form('disruption', 'Lập phương án', [$f('flight_id', 'Chuyến', 'select', $flights), $f('type', 'Loại', 'select', ['DELAY' => 'Trễ chuyến', 'CANCEL' => 'Hủy chuyến']), $f('delay_minutes', 'Số phút trễ (hủy nhập 0)', 'number'), $f('reason', 'Lý do')]);
             }
@@ -221,7 +221,7 @@ class WorkspaceController extends Controller
             ]);
         }
         $forms = app(WorkspaceForms::class)->prepare($forms, $u, array_keys($entities ?? []));
-        $presentation = new WorkspacePresentation($tables);
+        $presentation = new WorkspacePresentation($tables, $section);
         if (! in_array($section, ['audit', 'integrations'])) {
             foreach ($tables as &$table) {
                 $table['columns'] = array_diff_key($table['columns'], array_flip(['id', 'version', 'source_version', 'correlation_id']));
