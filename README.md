@@ -1,272 +1,80 @@
-﻿# Quản lý Hàng không Thông minh
+# Airline Smart
 
-> Ứng dụng nghiệp vụ xây dựng bằng PHP 8.2+, Laravel 12, Blade, Bootstrap, JavaScript và MySQL 8/InnoDB. Đây là dự án đang triển khai; tài liệu tiến độ liệt kê phần đã làm, phần còn thiếu và trạng thái kiểm chứng. Chưa coi hệ thống là hoàn chỉnh/nghiệm thu cho vận hành hàng không thật.
+Hệ thống quản lý hàng không với khu vực khách hàng, bàn làm việc nhân viên và quản trị tài khoản. PHP 8.4+, Laravel 12, Blade/Bootstrap và một database `airline` trên MySQL/MariaDB của XAMPP.
 
-## Mục lục
+Phạm vi hiện tại tập trung **M01–M03, Dashboard và Đặt chuyến đi**. Các màn hình quản trị độc lập ngoài phạm vi giữ điều hướng và hiển thị trạng thái rỗng; các phụ thuộc khai thác, đặt chỗ và thanh toán vẫn hoạt động. Xem [báo cáo phạm vi, dữ liệu bảo toàn và kiểm thử](docs/airline-smart-m01-m03-scope-reduction-report.md).
 
-- [Yêu cầu máy](#yêu-cầu-máy)
-- [Cài mới trên Windows](#cài-mới-trên-windows)
-- [Mở ứng dụng và đăng nhập demo](#mở-ứng-dụng-và-đăng-nhập-demo)
-- [Chạy bằng MySQL/XAMPP có sẵn](#chạy-bằng-mysqlxampp-có-sẵn)
-- [Dừng ứng dụng](#dừng-ứng-dụng)
-- [Kiểm thử](#kiểm-thử)
-- [Docker](#docker)
-- [Cập nhật dự án](#cập-nhật-dự-án)
-- [Tài liệu cho người phát triển FE](#tài-liệu-cho-người-phát-triển-fe)
-- [Phạm vi và giới hạn hiện tại](#phạm-vi-và-giới-hạn-hiện-tại)
+Bộ local hiện dùng schema core đã giảm từ 123 xuống 84 bảng; database gốc được giữ riêng để rollback. Xem [báo cáo tinh gọn Database, số liệu trước/sau và cách khôi phục](docs/airline-smart-database-core-pruning-report.md).
 
-## Yêu cầu máy
+[Hướng dẫn trình bày giao diện và code](docs/feature-presentation.md): kịch bản demo 15–20 phút, các file/hàm cần mở, dữ liệu và bản đồ 20 phân hệ.
 
-Đã có trên môi trường phát triển Windows của repo: PHP 8.2, Laravel 12, MySQL Community 8.0, Node.js 24, npm, Composer, Chrome. Dependency phiên bản chính xác được khóa trong composer.lock và package-lock.json.
+Khách hàng đăng nhập được đưa đến **Trang chủ** (`/home`): ảnh hàng không, lời chào, tìm chuyến nhanh, truy cập hành trình/thông báo/hỗ trợ, chuyến bay sắp tới và hướng dẫn đặt vé. Thống kê mạng bay lấy từ dữ liệu hiện có; thông tin chuyến đi chỉ hiển thị cho chủ tài khoản. [Ảnh và thiết kế trang chủ](docs/homepage-assets.md). Nếu đang đặt vé dở, đăng nhập sẽ quay lại bước đó.
 
-- PHP 8.2 trở lên, Composer 2; bật ít nhất pdo_mysql, mbstring, bcmath, xml, curl, fileinfo, openssl.
-- MySQL 8.0/InnoDB và quyền tạo database. Bộ demo độc lập dùng cổng 3318 mặc định; không cần đụng vào MySQL đang chứa dữ liệu của bạn.
-- Node.js/npm chỉ cần để cài và build asset giao diện hoặc chạy Playwright.
-- Trên Windows, chạy lệnh trong PowerShell ở thư mục gốc repository.
+Trang **Đặt chuyến đi** (`/`) có [bộ lọc tìm chuyến](docs/flight-search.md): khoảng giá, giờ đi/đến, khoảng thời gian quá cảnh và hành trình, hạng vé, loại tàu, điểm dừng và còn đủ chỗ. Luồng [đặt chuyến đi](docs/trip-booking.md) chỉ có **Một chiều / Khứ hồi**: bấm **Chọn** để xem hộp thông tin chuyến bay, tiếp tục chọn lượt về nếu khứ hồi, xem cả hai lượt rồi nhập thông tin hành khách/liên hệ trước thanh toán. Nhãn **Khứ hồi** nền vàng, hỗ trợ bay thẳng hoặc tối đa hai điểm dừng mỗi lượt.
 
-> Không commit .env, mật khẩu demo, storage/app/private/demo-runtime.json, credential, database dump hoặc dữ liệu hành khách. .env.example là mẫu cấu hình không chứa secret.
+Mỗi lần đặt chỉ dành cho **1 hành khách**, thanh toán một lần cho cả hành trình; có vé, ghế và QR riêng trên từng chuyến. API tạo mới cũng giới hạn một người. PNR nhiều khách đã tạo trước đây vẫn xem và xử lý theo dữ liệu cũ. [Cabin theo tàu bay và PNR](docs/reservations-and-cabins.md) tiếp tục được hỗ trợ. Không còn giao diện tự đặt nhiều chặng; dữ liệu đặt chỗ cũ được giữ nguyên.
 
-## Cài mới trên Windows
+## Khách hàng và nhân viên
 
-### 1. Lấy mã nguồn
+Đã bổ sung [8 nhóm nghiệp vụ](docs/eight-business-features.md): sửa thông tin có duyệt, hành lý mua thêm, điều kiện đổi/hoàn, sao kê và điều chỉnh độc lập, báo cáo doanh thu, kiểm soát check-in/danh sách lên tàu, phân công hỗ trợ và phương án cho khách bị gián đoạn. Tài liệu có đường dẫn, vai trò và kịch bản kiểm tra.
 
-Nếu chưa clone repository:
+- **Khách hàng:** đăng ký/xác minh email, tìm chuyến và hạng giá, đặt chỗ, thanh toán VNPay/MoMo/chuyển khoản, theo dõi vé, đổi/hoàn, chọn ghế/làm thủ tục, in vé và thẻ lên tàu, tra cứu hành lý, gửi yêu cầu và nhận thông báo.
+- **Nhân viên sân bay:** tra cứu mã đặt chỗ/họ tên/email trong sân bay được phân công, làm thủ tục cho khách, in thẻ, quét QR qua máy quét hoặc camera trên trình duyệt hỗ trợ; xử lý và bàn giao hành lý.
+- **Khai thác:** quản lý lịch, duyệt công bố, tổ bay, đội tàu, bảo dưỡng, nhiệm vụ mặt đất, phân bổ tài nguyên và xử lý chậm/hủy/đổi tàu có phê duyệt độc lập.
+- **Tài chính:** đối chiếu chuyển khoản, xử lý yêu cầu đổi/hoàn, xác nhận chi hoàn độc lập, sổ thu/hoàn, sai lệch và khóa kỳ đối soát.
+- **Quản trị:** tạo tài khoản nhân viên, phân vai trò/sân bay, bắt đổi mật khẩu tạm thời, tạm khóa/mở lại tài khoản, kiểm tra cấu hình dịch vụ và nhật ký.
 
-```powershell
-git clone --branch feature/toan https://github.com/buivandat30506/QLDAPM.git
-Set-Location QLDAPM
-```
+Giao diện dùng trạng thái và tên nghiệp vụ tiếng Việt. Các mã kỹ thuật và số module không nằm trong luồng sử dụng thông thường. Bản local mở VNPay/MoMo Mock và ngân hàng giả để kiểm thử; chế độ thử nghiệm chỉ được ghi tại bước thanh toán. Mock bị chặn trong production.
 
-Nếu repository đã có trên máy, mở PowerShell tại thư mục gốc dự án. Không chạy git reset --hard hoặc xóa .env để cài lại.
+[Ảnh bàn làm việc](docs/screenshots/staff-dashboard.png) · [Phục vụ hành khách](docs/screenshots/passenger-desk.png) · [Thẻ lên tàu](docs/screenshots/boarding-pass.png).
 
-### 2. Cài dependency PHP và frontend
+## Khởi động hằng ngày
+
+1. Mở XAMPP Control Panel, bật **MySQL**.
+2. Tại thư mục dự án chạy:
 
 ```powershell
-composer install
-npm ci
-npm run build
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 start
 ```
 
-Nếu máy báo thiếu PHP extension, bật extension tương ứng trong php.ini đang được CLI PHP dùng, rồi mở terminal mới và xác minh:
+Mở http://localhost:8000. Script chạy web, worker nghiệp vụ và worker email bằng PHP XAMPP, ở nền. Không cần Apache để chạy web cổng 8000. Bật thêm Apache nếu muốn mở http://localhost/phpmyadmin để xem database.
 
 ```powershell
-php -v
-php --ini
-php -m
-composer --version
-node --version
-npm --version
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 status
+powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 stop
 ```
 
-### 3. Khởi động MySQL thử nghiệm riêng
+Lệnh stop chỉ dừng các tiến trình PHP do script tạo, kiểm tra PID, đường dẫn PHP và thời điểm khởi động; MySQL XAMPP vẫn chạy. Chạy start nhiều lần không tạo worker trùng. Nếu XAMPP nằm ở chỗ khác, thêm `-Xampp 'D:\xampp'` cho cả start/status/stop.
 
-Script dưới đây dùng MySQL 8 cài sẵn trên Windows, tạo/chạy instance local riêng ở cổng 3318; không thay đổi Windows service/MySQL hiện hữu. Mặc định đăng nhập root không password. Nếu cấu hình máy khác, xem scripts/start-test-mysql.ps1 và đặt các biến DEMO_DB_HOST, DEMO_DB_PORT, DEMO_DB_USER, DEMO_DB_PASSWORD phù hợp trước bước tạo demo.
+
+[Database chung airline: cấu hình, tên bảng và sao lưu](docs/single-database.md)
+
+## Khởi tạo người quản trị và dữ liệu kinh doanh
+
+Bộ [chuyến bay nhiều hãng](docs/multi-airline-demo.md) có 4 hãng, 6 sân bay, bay thẳng/1–2 điểm dừng và hai chiều. Bổ sung bằng `php artisan airline:demo-flights --days=14`; chạy lại giữ dữ liệu/vé hiện có. Giờ và giá là dữ liệu mô phỏng để test.
+
+Bộ cài demo mặc định đã nối bộ dữ liệu đầy đủ (22 sân bay, đội tàu, tổ bay, lịch sử và 14 ngày lịch bay, hành khách, vé, hành lý, thanh toán, hồ sơ chờ duyệt) với bước chuẩn hóa/bổ sung 10 loại hạ tầng và dữ liệu M02. Xem [bản demo giữa các máy](docs/portable-demo.md). Lệnh legacy `airline:demo-data` vẫn giữ để tương thích; không cần tự chạy một chuỗi lệnh bổ sung khi cài bằng `scripts/demo.py`.
+
+Bản local đã có quản trị viên đầu tiên với credential ngẫu nhiên trong `backend/.env` (`LOCAL_ADMIN_EMAIL`, `LOCAL_ADMIN_PASSWORD`). Đăng nhập và đổi mật khẩu tạm thời. Setup không đặt lại tài khoản đã tồn tại. Có thể chủ động khởi tạo tài khoản ngoài local bằng CLI `php artisan airline:user EMAIL --role=admin` với mật khẩu nhập ẩn.
+
+Sau đó đăng nhập, tạo tài khoản nhân viên trong **Quản lý tài khoản**. Các vai trò và sân bay được chọn từ danh sách; nhân viên đổi mật khẩu tạm thời khi đăng nhập lần đầu. Khách hàng tự đăng ký tài khoản, không tự cấp quyền nhân viên.
+
+Quản lý danh mục tạo sân bay, đường bay và tài nguyên. Đội tàu thêm tàu, điều phối thêm phi công/tiếp viên có giấy phép và năng định phù hợp. Nhân viên khai thác lập lịch, tổ bay phân công, quản lý khác người lập duyệt công bố. Sau xác nhận, chuyến mới xuất hiện cho khách đặt vé. Không tạo dữ liệu chuyến bay giả để lấp màn hình trống.
+
+## Email, thu và hoàn tiền
+
+Runtime XAMPP ghi email đăng ký/OTP/khôi phục mật khẩu vào `backend/storage/logs/laravel.log` bằng `MAIL_MAILER=log`. VNPay/MoMo Mock không gọi cổng ngoài. Có thể cấu hình SMTP thật khi cần gửi email. Trang **Email & thanh toán** dành cho quản trị viên cho biết dịch vụ nào đã có cấu hình. Xem [hướng dẫn database chung](docs/single-database.md).
+
+Chuyển khoản chỉ xuất vé sau khi tài chính đối chiếu sao kê. VNPay/MoMo chỉ xác nhận bằng IPN đã kiểm tra chữ ký/số tiền. Hoàn tiền thật qua chuyển khoản ngân hàng: tài chính phê duyệt và người khác xác nhận chi; chưa có hoàn tự động vào ví/thẻ. Worker ghi nhận từng bước, thử lại khi mất kết nối và chống xử lý trùng.
+
+## Kiểm thử và sao lưu
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-test-mysql.ps1
+cd backend
+E:\xampp\php\php.exe tools\verify-xampp.php
+E:\xampp\php\php.exe vendor\phpunit\phpunit\phpunit tests\Unit\DatabaseTopologyTest.php
 ```
 
-### 4. Tạo database và tài khoản demo riêng
+Lệnh verify chỉ đọc dữ liệu, kiểm tra đủ bảng và khóa ngoại. Kiểm thử readiness dùng mock, không sửa database. Feature test chỉ chạy bằng user/database `airline_test`, không dùng database làm việc `airline`. Bản sao SQL mới và bằng chứng đối chiếu nằm trong `backups/single-database-20261114-095622/` (Git ignore). Xem [chi tiết cấu hình và khôi phục](docs/single-database.md).
 
-```powershell
-php scripts/setup-local-demo.php
-```
-
-Lệnh này tạo một database mới tên airline_demo_*, chạy migrations/seeders và tạo tài khoản local với mật khẩu ngẫu nhiên. Nó không ghi đè .env, APP_KEY hay database hiện có. Thông tin runtime/mật khẩu được lưu riêng tại storage/app/private/demo-runtime.json; không commit hoặc gửi file này cho người khác.
-
-Setup từ chối chạy đè profile đã tạo. Nếu profile tồn tại, dùng bộ demo hiện tại; không xóa profile/database chỉ để chạy setup lại.
-
-### 5. Khởi chạy web, queue worker và scheduler
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-demo.ps1 start
-```
-
-Mở http://127.0.0.1:8000/login. Launcher chạy web, queue worker và scheduler ở nền, lưu PID/log trong storage. Trạng thái và health:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-demo.ps1 status
-php scripts/demo.php app:health
-```
-
-Health có thể cần chờ scheduler và worker phát/nhận heartbeat. Heartbeat xác minh dịch vụ nền đang chạy; nó không chứng minh các nghiệp vụ queue/outbox/payment chưa triển khai đã hoạt động.
-
-## Mở ứng dụng và đăng nhập demo
-
-Các tài khoản được tạo cục bộ, mật khẩu khác nhau và ngẫu nhiên. Liệt kê username/vai trò (không in mật khẩu):
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo-credentials.ps1
-```
-
-Ví dụ để sao chép mật khẩu quản trị demo vào clipboard, sau đó dán vào form đăng nhập:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo-credentials.ps1 -Username demo_admin -CopyPassword
-```
-
-| Username | Vai trò demo | Ghi chú |
-| --- | --- | --- |
-| demo_admin | ADMIN | Quản trị tài khoản/audit; không tự có quyền khai thác hoặc ký kỹ thuật. |
-| demo_data | DATA_ADMIN | Dữ liệu sân bay và dữ liệu chủ. |
-| demo_ops | FLIGHT_OPS, FLEET_MANAGER, CREW_OPS, TECHNICIAN | Vận hành/lịch, đội tàu, tổ bay, kỹ thuật theo role/scope đã seed. |
-| demo_customer | CUSTOMER | Portal khách hàng với phạm vi bản thân. |
-
-Đổi mật khẩu sau khi đăng nhập theo chính sách ứng dụng. Mật khẩu ban đầu trong profile không tự cập nhật khi đổi trong UI. Nếu quên, dùng luồng Quên mật khẩu và mailbox mô phỏng theo docs/runbooks/identity-local-adapter.md; không chạy setup lại để ghi đè user.
-
-## Chạy bằng MySQL/XAMPP có sẵn
-
-> Dùng cách này khi muốn kết nối database bạn tự cấu hình. Hãy xác nhận đúng host, port, database và có backup trước khi migrate. Không dùng database production để phát triển.
-
-1. Cài dependency và build asset theo bước trên.
-2. Tạo file cấu hình nếu chưa có:
-
-```powershell
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-```
-
-3. Mở .env; đặt APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD theo MySQL local của bạn. Tạo database rỗng trước. Giữ APP_KEY nếu .env đã có key. Chỉ tạo key cho ứng dụng mới chưa từng có dữ liệu mã hóa:
-
-```powershell
-php artisan key:generate
-```
-
-4. Chạy migration cộng dồn và quyền nền tảng:
-
-```powershell
-php artisan migrate
-php artisan db:seed --class=AccessControlSeeder
-```
-
-5. Khởi động web:
-
-```powershell
-php artisan serve --host=127.0.0.1 --port=8000
-```
-
-Mở http://127.0.0.1:8000/login. Cấu hình queue là database; để xử lý jobs/scheduler khi chạy theo cách thủ công, mở thêm hai PowerShell tại repo:
-
-```powershell
-php artisan queue:work --tries=3 --timeout=30
-```
-
-```powershell
-php artisan schedule:work
-```
-
-Không dùng php artisan migrate:fresh, db:wipe hoặc nhập SQL cũ vào database đang có dữ liệu. Migration có thể dừng khi phát hiện mã ICAO trùng; xử lý dữ liệu theo hướng dẫn migration thay vì xóa/ghi đè.
-
-Tạo admin local khi cần bằng CLI (lệnh sẽ hỏi mật khẩu):
-
-```powershell
-php artisan access:bootstrap admin_local admin@example.test
-```
-
-ADMIN chỉ quản trị tài khoản/audit. Gán thêm role nghiệp vụ và data scope qua giao diện quản trị theo docs/runbooks/identity-local-adapter.md.
-
-## Dừng ứng dụng
-
-Nếu chạy qua launcher demo:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-demo.ps1 stop
-```
-
-Dừng MySQL demo riêng sau khi đã dừng ứng dụng và không còn cần dữ liệu demo:
-
-```powershell
-mysqladmin --host=127.0.0.1 --port=3318 --user=root shutdown
-```
-
-Nếu chạy bằng php artisan serve, queue:work, schedule:work trong các terminal riêng, nhấn Ctrl+C trong từng terminal. Không dừng process chỉ dựa trên số cổng; không xóa database/profile nếu còn cần dữ liệu.
-
-## Kiểm thử
-
-Lệnh nhanh cho PHP tests:
-
-```powershell
-php artisan test
-```
-
-Build frontend:
-
-```powershell
-npm run build
-```
-
-Bộ kiểm thử MySQL và browser dùng database test riêng được tạo bởi script; không dùng SQLite để chứng minh locking/concurrency:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-test-mysql.ps1
-php scripts/lint.php
-php scripts/verify-traceability.php
-php scripts/test-mysql.php
-php scripts/prepare-browser.php
-npm run test:acceptance
-php scripts/verify-restore.php
-```
-
-Playwright cần trình duyệt đã cài. Trên Linux/CI có thể cài Chromium bằng npx playwright install --with-deps chromium; Windows dùng Chrome có sẵn hoặc đặt PLAYWRIGHT_CHANNEL=msedge. Xem docs/testing/release-test-report.md để phân biệt Passed, Not Run, Blocked, Skipped và UAT đang chờ người nghiệm thu. Không coi test đã viết là test đã chạy.
-
-Muốn lưu evidence test theo lượt:
-
-```powershell
-$taskRunId = Get-Date -Format 'yyyy-MM-dd-HHmmss'
-$env:TEST_EVIDENCE_DIR = Join-Path (Get-Location) "docs/testing/evidence/$taskRunId"
-New-Item -ItemType Directory -Path $env:TEST_EVIDENCE_DIR -Force | Out-Null
-```
-
-Sau đó chạy các lệnh test ở trên. Script tạo DB test có tên riêng; giữ lại evidence và DB khi cần điều tra. Chỉ xóa tài nguyên test sau khi đã xác minh đúng tên và chắc chắn không còn cần.
-
-## Cập nhật dự án
-
-Trước khi cập nhật: backup database và file riêng tư, giữ nguyên .env/APP_KEY, kiểm tra Git working tree. Lấy thay đổi từ branch đã giao:
-
-```powershell
-git status --short
-git switch feature/toan
-git pull --ff-only origin feature/toan
-composer install
-npm ci
-npm run build
-php artisan migrate
-```
-
-Không chạy migrate:fresh trên dữ liệu cần giữ. Nếu có thay đổi local chưa commit, xem xét/commit hoặc backup trước khi pull; không reset để ép cập nhật.
-
-Backup và restore xem docs/runbooks/backup-restore.md. Thực hiện restore thử trên database riêng, không thử trực tiếp lên DB đang dùng.
-
-## Tài liệu cho người phát triển FE
-
-- Laravel web routes và Blade: routes/, resources/views/.
-- JavaScript/CSS/Vite: resources/js/, resources/css/, vite.config.js, package.json.
-- OpenAPI: docs/api/foundation.openapi.yaml, docs/api/flight-planning.openapi.yaml, docs/api/flight-operations.openapi.yaml, docs/api/fleet-crew.openapi.yaml.
-- Data dictionary: docs/data-dictionary.md; ERD: docs/erd-maintenance.md; permission matrix: docs/permissions-matrix.csv; hướng dẫn: docs/user-guides/.
-- Laravel endpoint authorization is enforced in backend; do not rely on hiding buttons/menu in the browser as access control.
-
-Asset watch mode during UI development:
-
-```powershell
-npm run dev
-```
-
-Start Laravel in another terminal with the configured database:
-
-```powershell
-php artisan serve --host=127.0.0.1 --port=8000
-```
-
-## Phạm vi và giới hạn hiện tại
-
-Ứng dụng đang được phát triển theo 16 phân hệ/48 use case. Trạng thái từng UC và việc kiểm chứng nằm trong docs/implementation-progress.md, docs/traceability.csv, docs/testing/release-test-report.md và docs/testing/defects.md. Không suy ra hoàn thành từ route/menu hoặc số lượng test.
-
-Hiện có nền đăng nhập, quyền/scope/audit, dữ liệu lõi M01, lịch M02, một phần M03, cấu hình ghế/usage M04, bảo dưỡng M05, đội tàu/tổ bay M06 và một phần portal. Booking, payment/refund, QR, và nhiều phần mở rộng M08–M16 chưa hoàn tất theo đặc tả. Tích hợp bên ngoài chỉ được dùng simulator khi được ghi nhãn; không gửi tiền/tin thật. AI/IoT và các ngưỡng an toàn local không thay thế phê duyệt chuyên gia hoặc chứng nhận vận hành.
-
-Các tài liệu trạng thái quan trọng:
-
-- docs/implementation-progress.md
-- docs/traceability.csv
-- docs/permissions-matrix.csv
-- docs/database-gap-analysis.md
-- docs/decisions.md
-- docs/api/
+[Kiểm chứng](docs/validation.md) · [Kiến trúc](docs/architecture.md) · [ERD](docs/erd.md) · [Phân quyền](docs/rbac-matrix.md) · [API](docs/api.md) · [Phạm vi/giới hạn](docs/implementation-progress.md).

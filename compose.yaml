@@ -1,80 +1,91 @@
-name: airline-smart-local
-x-application: &application
-  build:
-    context: .
-    dockerfile: docker/Dockerfile
-  image: airline-smart:local
-  environment: &environment
-    APP_ENV: local
-    APP_DEBUG: "false"
-    APP_KEY: ${AIRLINE_APP_KEY:?Run php scripts/create-compose-env.php first}
-    APP_URL: http://localhost:8080
-    LOG_CHANNEL: stderr
-    DB_CONNECTION: mysql
-    DB_HOST: db
-    DB_PORT: "3306"
-    DB_DATABASE: airline_local
-    DB_USERNAME: airline
-    DB_PASSWORD: ${AIRLINE_DB_PASSWORD:?Missing private compose environment}
-    SESSION_DRIVER: database
-    CACHE_STORE: database
-    QUEUE_CONNECTION: database
-  volumes:
-    - app-storage:/var/www/app/storage
+name: airline
+x-db: &db
+  image: mysql:8.4
   restart: unless-stopped
-  stop_grace_period: 45s
-
+  environment: &db-env
+    MYSQL_DATABASE: airline
+    MYSQL_USER: airline
+    MYSQL_PASSWORD: ${DB_PASSWORD:?Run scripts/configure.py}
+    MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run scripts/configure.py}
+  healthcheck:
+    test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -u airline -e "SELECT 1" airline']
+    interval: 3s
+    timeout: 3s
+    retries: 40
 services:
-  db:
-    image: mysql:8.0.46
-    command: ["--default-time-zone=+00:00", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+  mailpit:
+    image: axllent/mailpit@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
     environment:
-      MYSQL_DATABASE: airline_local
-      MYSQL_USER: airline
-      MYSQL_PASSWORD: ${AIRLINE_DB_PASSWORD:?Missing private compose environment}
-      MYSQL_ROOT_PASSWORD: ${AIRLINE_DB_ROOT_PASSWORD:?Missing private compose environment}
-    volumes:
-      - mysql-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --user=airline --database=airline_local --execute='SELECT 1' --silent"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 1000
+    volumes: [mail-data:/data]
     restart: unless-stopped
-  init:
-    <<: *application
-    command: ["sh", "-c", "php artisan migrate --force && php artisan db:seed --class=AccessControlSeeder --force && php artisan schedule:run"]
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: "no"
+  db1:
+    <<: *db
+    volumes: [ops-data:/var/lib/mysql]
+  db2:
+    <<: *db
+    volumes: [commerce-data:/var/lib/mysql]
+  db3:
+    <<: *db
+    volumes: [finance-data:/var/lib/mysql]
   app:
-    <<: *application
-    ports:
-      - "127.0.0.1:8080:8000"
+    image: airline-php:dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /app
+    command: [php, artisan, serve, --host=0.0.0.0, --port=8000, --no-reload]
+    volumes: &app-volumes
+      - ./backend:/app
+      - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    environment: &app-environment
+      APP_KEY: ${APP_KEY}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_USERNAME: airline
+      DB_HOST: db2
+      DB1_HOST: db1
+      DB3_HOST: db3
+      PAYMENTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
     depends_on:
-      init:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD", "php", "artisan", "app:health"]
-      interval: 15s
-      timeout: 5s
-      retries: 12
-      start_period: 90s
+      db1: {condition: service_healthy}
+      db2: {condition: service_healthy}
+      db3: {condition: service_healthy}
   worker:
-    <<: *application
-    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--timeout=30", "--max-time=3600"]
+    image: airline-php:dev
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /app
+    volumes: *app-volumes
+    environment:
+      APP_KEY: ${APP_KEY}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_USERNAME: airline
+      DB_HOST: db2
+      DB1_HOST: db1
+      DB3_HOST: db3
+      PAYMENTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+    command: [php, artisan, airline:work]
     depends_on:
-      init:
-        condition: service_completed_successfully
-  scheduler:
-    <<: *application
-    command: ["php", "artisan", "schedule:work"]
+      app: {condition: service_started}
+    restart: unless-stopped
+  mail-worker:
+    image: airline-php:dev
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /app
+    volumes: *app-volumes
+    environment: *app-environment
+    command: [php, artisan, queue:work, database, --queue=mail, --sleep=2, --tries=5, --timeout=30, --max-time=3600]
     depends_on:
-      init:
-        condition: service_completed_successfully
-
+      app: {condition: service_started}
+      mailpit: {condition: service_started}
+    restart: unless-stopped
 volumes:
-  mysql-data:
-  app-storage:
+  ops-data:
+  commerce-data:
+  finance-data:
+  mail-data:
