@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị nội dung trao đổi của yêu cầu hỗ trợ.
+--}}@extends('layouts.app')
 @section('content')<div class="eyebrow">Chăm sóc & hỗ trợ · #{{ $case->id }}</div><h1>{{ $case->subject }}</h1><p>{{ \App\Support\Ui::label($case->type) }} · {{ \App\Support\Ui::label($case->status) }}</p>
 <p class="subtle">Hạn xử lý: {{ $case->due_at ? \App\Support\Ui::date($case->due_at) : 'Chưa đặt' }} · Ưu tiên {{ \App\Support\BusinessUi::status($case->priority) }}</p>
 @foreach($case->messages as $message)<article class="card-surface mb-3"><div class="eyebrow">{{ $message->sender_role==='passenger'?'Hành khách':'Chăm sóc khách hàng' }} · {{ \Carbon\Carbon::parse($message->created_at)->tz('Asia/Ho_Chi_Minh')->format('H:i d/m/Y') }}</div><p class="mb-0 text-break-all">{{ $message->body }}</p></article>@endforeach

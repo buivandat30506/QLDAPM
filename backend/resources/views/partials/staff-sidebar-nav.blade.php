@@ -1,4 +1,9 @@
-@php($sidebarGroups = \App\Support\StaffNavigation::groups(auth()->user()))
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị menu bên theo vai trò nhân viên.
+--}}@php($sidebarGroups = \App\Support\StaffNavigation::groups(auth()->user()))
 <nav class="sidebar-nav" aria-label="Chức năng nhân viên">
     <div class="sidebar-section">
         <div class="sidebar-section-label">Tổng quan</div>

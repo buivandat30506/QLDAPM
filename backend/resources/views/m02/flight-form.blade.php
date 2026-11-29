@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu tạo chuyến bay thủ công.
+--}}@extends('m02.layout')
 @section('heading','Tạo lịch chuyến bay')
 @section('actions')<a href="/workspace/planning">← Danh sách chuyến bay</a>@endsection
 @section('body')<form method="post" action="/workspace/planning/flights" class="card-surface m02-form">@csrf

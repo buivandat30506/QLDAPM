@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tinh gọn danh mục hạ tầng và lưu dữ liệu phục hồi.
+ */
 
 use App\Modules\Operations\InfrastructureSimplification;
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Tinh gọn danh mục hạ tầng và lưu dữ liệu phục hồi.
     public function up(): void
     {
         app(InfrastructureSimplification::class)->preflight();
@@ -33,6 +40,7 @@ return new class extends Migration
         app(InfrastructureSimplification::class)->apply();
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         app(InfrastructureSimplification::class)->rollback();

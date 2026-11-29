@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Yêu cầu/duyệt hoàn tiền, nhận tài khoản hoàn và xác nhận chi hoàn.
+ */
 
 namespace App\Modules\Finance;
 
@@ -16,6 +22,7 @@ use Illuminate\Support\Facades\Validator;
 
 class FinanceService
 {
+    // Gửi yêu cầu hoàn tiền và cập nhật trạng thái đặt chỗ đủ điều kiện.
     public function requestRefund(User $u, string $id, string $reason): object
     {
         Access::role($u, 'passenger');
@@ -43,6 +50,7 @@ class FinanceService
         }, 3);
     }
 
+    // Chấp thuận hoặc từ chối yêu cầu hoàn tiền.
     public function decide(User $u, int $id, bool $approve): object
     {
         Access::role($u, 'finance');
@@ -77,6 +85,7 @@ class FinanceService
         }, 3);
     }
 
+    // Tiếp nhận thông tin tài khoản nhận hoàn tiền theo luồng của hệ thống.
     public function destination(User $u, string $id, array $data): void
     {
         Access::role($u, 'passenger');
@@ -94,6 +103,7 @@ class FinanceService
         }, 3);
     }
 
+    // Nhận dữ liệu tài khoản hoàn tiền qua sự kiện có chống lặp.
     public function receiveDestination(string $event, array $p): void
     {
         $db = DB::connection('finance');
@@ -114,6 +124,7 @@ class FinanceService
         }, 3);
     }
 
+    // Xác nhận chi hoàn tiền theo giao dịch và người có thẩm quyền.
     public function settleRefund(User $u, int $id, string $reference): void
     {
         Access::role($u, 'finance');

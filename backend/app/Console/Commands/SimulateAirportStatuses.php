@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Mô phỏng biến động trạng thái sân bay/hạ tầng có điều kiện local.
+ */
 
 namespace App\Console\Commands;
 
@@ -11,6 +17,7 @@ class SimulateAirportStatuses extends Command
 
     protected $description = 'Tạo, xáo trộn hoặc dọn trạng thái sân bay local/testing, lưu ổn định trong database';
 
+    // Mô phỏng biến động trạng thái sân bay/hạ tầng có điều kiện cục bộ.
     public function handle(AirportStatusSimulation $simulation): int
     {
         if ($this->option('clear') && ($this->option('rebalance') || $this->option('randomize') || $this->option('seed') !== null)) {

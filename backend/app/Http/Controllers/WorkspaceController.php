@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều hướng workspace, lọc theo vai trò và phân phối thao tác nghiệp vụ.
+ */
 
 namespace App\Http\Controllers;
 
@@ -21,6 +27,7 @@ use Illuminate\Support\Facades\Validator;
 
 class WorkspaceController extends Controller
 {
+    // Trả cấu hình tiêu đề và tập vai trò của các khu vực workspace.
     public static function sections(): array
     {
         return [
@@ -45,6 +52,7 @@ class WorkspaceController extends Controller
         ] + BusinessController::AREAS;
     }
 
+    // Giới hạn truy vấn chuyến bay theo sân bay/vai trò đang thao tác.
     private function scopedFlights(User $u)
     {
         $q = DB::connection('ops')->table('flights');
@@ -55,6 +63,7 @@ class WorkspaceController extends Controller
         return $q;
     }
 
+    // Hiển thị danh mục và biểu mẫu phù hợp vai trò người dùng.
     public function index(Request $r, string $section = 'scheduling')
     {
         if (! $r->expectsJson() && $section === 'scheduling' && $r->query('flow') === 'monitoring') {
@@ -86,7 +95,7 @@ class WorkspaceController extends Controller
         $tables = [];
         $forms = [];
         $kpis = [];
-        // Form specifications are shared by Blade and the first-party REST workspace.
+        // Dùng chung định nghĩa biểu mẫu cho giao diện Blade và API nội bộ.
         $f = fn (string $name, string $label, string $type = 'text', array $options = []) => compact('name', 'label', 'type', 'options');
         $form = function (string $action, string $title, array $fields) use (&$forms, $flow) {
             if (! WorkspaceFlow::includesForm($flow, $action, $fields)) {
@@ -234,6 +243,7 @@ class WorkspaceController extends Controller
         return view('workspace', ['section' => $section, 'title' => $flow['title'] ?? $meta[0], 'flow' => $flow, 'tables' => $tables, 'forms' => $forms, 'kpis' => $kpis, 'sections' => self::sections(), 'presentation' => $presentation, 'transfers' => $transfers, 'payouts' => $payouts]);
     }
 
+    // Kiểm tra thao tác và chuyển yêu cầu tới dịch vụ nghiệp vụ tương ứng.
     public function dispatch(Request $r, string $action)
     {
         $u = $r->user();
@@ -287,6 +297,7 @@ class WorkspaceController extends Controller
         return $r->expectsJson() ? response()->json($result) : back()->with('message', 'Đã ghi nhận thao tác.')->with('result', $action === 'forecast' ? $result : null);
     }
 
+    // Đánh dấu một thông báo thuộc người dùng là đã đọc.
     private function readNotice(User $u, array $d): object
     {
         Validator::make($d, ['notification_id' => 'required|uuid'])->validate();
@@ -296,6 +307,7 @@ class WorkspaceController extends Controller
         return (object) ['status' => 'READ'];
     }
 
+    // Đánh dấu tất cả thông báo chưa đọc của người dùng là đã đọc.
     private function readAllNotices(User $u): object
     {
         $count = DB::table('notifications')
@@ -306,6 +318,7 @@ class WorkspaceController extends Controller
         return (object) ['status' => 'READ', 'count' => $count];
     }
 
+    // Nhận tệp danh mục và chuyển sang luồng nhập có staging/kiểm tra.
     public function importMaster(Request $r)
     {
         Access::role($r->user(), 'data_admin');
@@ -315,11 +328,13 @@ class WorkspaceController extends Controller
         return $r->expectsJson() ? response()->json(['staged' => $count]) : back()->with('message', 'Đã nhập '.$count.' sân bay vào hàng chờ duyệt. Dữ liệu chưa có hiệu lực.');
     }
 
+    // Chuyển yêu cầu xuất danh mục sang dịch vụ tệp dữ liệu.
     public function exportMaster(Request $r, string $entity)
     {
         return app(MasterFileService::class)->export($r->user(), $entity);
     }
 
+    // Hiển thị trạng thái không khả dụng của màn hình hỗ trợ.
     public function conversation(Request $r, int $id)
     {
         Access::role($r->user(), 'passenger', 'customer_service');
@@ -327,6 +342,7 @@ class WorkspaceController extends Controller
         return view('scope-empty', ['title' => 'Yêu cầu hỗ trợ']);
     }
 
+    // Trả phương án thay đổi chuyến/khai thác theo quyền truy cập.
     public function recovery(Request $r, string $id)
     {
         $change = app(FlightChangeService::class)->detail($r->user(), $id);
@@ -334,6 +350,7 @@ class WorkspaceController extends Controller
         return $r->expectsJson() ? response()->json($change) : view('flight-change', compact('change'));
     }
 
+    // Tra dữ liệu truy vết hành lý và các sự kiện theo quyền.
     public function trace(Request $r, int $id)
     {
         $bag = app(BaggageService::class)->trace($r->user(), $id);
@@ -341,6 +358,7 @@ class WorkspaceController extends Controller
         return $r->expectsJson() ? response()->json($bag) : view('baggage-trace', compact('bag'));
     }
 
+    // Hiển thị trạng thái không khả dụng của màn hình đối soát doanh thu.
     public function export(Request $r, int $id)
     {
         Access::role($r->user(), 'finance');

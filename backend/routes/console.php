@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Đăng ký tác vụ CLI/scheduler xử lý queue và hết hạn giữ chỗ.
+ */
 
 use App\Models\User;
 use App\Modules\Booking\BookingService;

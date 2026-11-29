@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Cập nhật hành lý mua thêm trong thời hạn giữ chỗ.
+ */
 
 namespace App\Modules\Booking;
 
@@ -10,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 
 final class BaggagePurchase
 {
+    // Cập nhật hành lý mua thêm và số tiền của đặt chỗ.
     public function update(User $u, array $input): object
     {
         Access::role($u, 'passenger');

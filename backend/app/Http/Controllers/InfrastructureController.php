@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Danh sách/chi tiết hạ tầng, biểu mẫu tạo mới và đề nghị thay đổi.
+ */
 
 namespace App\Http\Controllers;
 
@@ -14,6 +20,7 @@ use Illuminate\Validation\Rule;
 
 class InfrastructureController extends Controller
 {
+    // Hiển thị danh sách hạ tầng theo sân bay và bộ lọc.
     public function index(Request $request, InfrastructureRepository $repository)
     {
         $choices = AirportWorkspace::airports($request->user())->orderBy('name')->get(['code', 'name']);
@@ -46,6 +53,7 @@ class InfrastructureController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.infrastructure', $data);
     }
 
+    // Lấy loại hạ tầng và danh mục dùng trong biểu mẫu.
     private function choices(string $airport, string $type, ?int $id = null): array
     {
         $db = DB::connection('ops');
@@ -55,6 +63,7 @@ class InfrastructureController extends Controller
         return ['parentChoices' => InfrastructureDisplay::parentChoices($parents, $type, $id), 'parentRecords' => $parents->keyBy('id'), 'standChoices' => $db->table('airport_infrastructure')->where('airport_code', $airport)->where('type_code', 'STAND')->orderBy('code')->get(), 'gateChoices' => $db->table('airport_infrastructure')->where('airport_code', $airport)->where('type_code', 'GATE')->orderBy('code')->get()];
     }
 
+    // Hiển thị biểu mẫu thêm hạ tầng sân bay.
     public function createForm(Request $request)
     {
         AirportWorkspace::airports($request->user());
@@ -65,6 +74,7 @@ class InfrastructureController extends Controller
         return view('m01.infrastructure-form', ['airport' => $airport, 'type' => $type, 'record' => null, 'profile' => [], 'directions' => [], 'linkedStands' => [], 'linkedGates' => [], 'context' => ['flow' => 'infrastructure', 'airport' => $airport->code, 'group' => $type['group_code']]] + $this->choices($airport->code, $type['code']));
     }
 
+    // Kiểm tra dữ liệu form hạ tầng và chỉ nhận các trường được hỗ trợ.
     private function payload(Request $request): array
     {
         $data = $request->all();
@@ -87,6 +97,7 @@ class InfrastructureController extends Controller
         return $data;
     }
 
+    // Kiểm tra và lưu hạ tầng mới.
     public function store(Request $request, InfrastructureService $service)
     {
         AirportWorkspace::airports($request->user());
@@ -97,6 +108,7 @@ class InfrastructureController extends Controller
         return $request->expectsJson() ? response()->json($result, 201) : redirect('/workspace/catalog/infrastructure/items/'.$result->id)->with('message', 'Đã tạo hồ sơ hạ tầng.');
     }
 
+    // Hiển thị hồ sơ và nguồn dữ liệu của hạ tầng.
     public function show(Request $request, int $id, InfrastructureService $service)
     {
         $allowed = AirportWorkspace::airports($request->user())->select('code');
@@ -131,6 +143,7 @@ class InfrastructureController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.infrastructure-detail', $data);
     }
 
+    // Gửi đề nghị thay đổi hồ sơ hạ tầng.
     public function propose(Request $request, int $id, InfrastructureService $service)
     {
         AirportWorkspace::airports($request->user());

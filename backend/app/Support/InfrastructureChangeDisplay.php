@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn bị các dòng và giá trị trước/sau để hiển thị đề nghị sửa hạ tầng.
+ */
 
 namespace App\Support;
 
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 final class InfrastructureChangeDisplay
 {
+    // Dựng các dòng so sánh hồ sơ hạ tầng trước và sau thay đổi.
     public static function rows(object $change): array
     {
         $before = json_decode($change->before_data, true) ?? [];
@@ -33,6 +40,7 @@ final class InfrastructureChangeDisplay
         return $result;
     }
 
+    // Định dạng giá trị thuộc tính hạ tầng để hiển thị.
     private static function value(string $field, mixed $value, string $airport): string
     {
         if ($field === 'parent_id' && ! $value) {

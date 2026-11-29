@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị chi tiết đặt chỗ, thanh toán và check-in.
+--}}@extends('layouts.app')
 @section('content')
 @php($ui=\App\Support\Ui::class)
 @php($frozen=(bool)$inventory->frozen_change_id)

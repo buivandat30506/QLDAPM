@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Đối chiếu và xử lý dữ liệu đặt chỗ, thanh toán mẫu cũ.
+ */
 
 namespace Database\Seeders;
 
@@ -11,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class LegacyReconciliation
 {
+    // Đối chiếu trạng thái dữ liệu mẫu cũ trước khi đóng/điều chỉnh.
     public function reconcile(User $u, string $start, string $end): object
     {
         Access::role($u, 'finance');
@@ -18,7 +25,7 @@ class LegacyReconciliation
         $from = Carbon::parse($start)->startOfDay();
         $to = Carbon::parse($end)->endOfDay();
         abort_if($from->diffInDays($to) > 93, 422, 'Kỳ đối soát tối đa 93 ngày.');
-        // Read both sources BEFORE persisting results; outage cannot produce an apparently matched run.
+        // Đọc đủ hai nguồn trước khi lưu kết quả để mất kết nối không bị hiểu nhầm là đối soát khớp.
         $bookings = DB::table('bookings')->whereBetween('created_at', [$from, $to])->whereNotIn('status', ['HELD', 'EXPIRED'])->get()->keyBy('id');
         $payments = DB::connection('finance')->table('payments')->whereBetween('created_at', [$from, $to])->get()->keyBy('booking_id');
         $tickets = DB::table('tickets')->whereIn('booking_id', $bookings->keys()->merge($payments->keys()))->get()->keyBy('booking_id');
@@ -39,6 +46,7 @@ class LegacyReconciliation
         });
     }
 
+    // Đối chiếu và xử lý trạng thái bản ghi mẫu cũ.
     public function resolve(User $u, int $id, string $note): object
     {
         Access::role($u, 'finance');
@@ -58,6 +66,7 @@ class LegacyReconciliation
         });
     }
 
+    // Kết thúc bản ghi dữ liệu cũ theo quy tắc của seeder đối chiếu.
     public function close(User $u, int $id): object
     {
         Access::role($u, 'finance');

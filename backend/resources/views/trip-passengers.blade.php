@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị biểu mẫu nhập hành khách và thông tin liên hệ.
+--}}@extends('layouts.app')
 @section('title','Thông tin hành khách · Airline Smart')
 @section('content')
 @php

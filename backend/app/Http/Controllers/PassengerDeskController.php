@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tra cứu hành khách/đặt chỗ và thực hiện check-in theo quyền.
+ */
 
 namespace App\Http\Controllers;
 
@@ -11,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class PassengerDeskController extends Controller
 {
+    // Hiển thị hành khách và trạng thái phục vụ của chuyến.
     public function index(Request $r)
     {
         Access::role($r->user(), 'airport_agent');
@@ -43,6 +50,7 @@ class PassengerDeskController extends Controller
         return view('passenger-desk', compact('bookings'));
     }
 
+    // Kiểm tra điều kiện làm thủ tục và cấp thông tin thẻ lên tàu.
     public function checkin(Request $r, string $id, BoardingService $service, FlightCatalog $catalog)
     {
         Access::role($r->user(), 'airport_agent');

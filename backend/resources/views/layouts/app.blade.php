@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Dựng bố cục chung và thanh điều hướng của ứng dụng.
+--}}@php
     $isStaff = auth()->check() && auth()->user()->role !== 'passenger';
 @endphp
 <!doctype html>

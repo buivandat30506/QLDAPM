@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Dựng khung hiển thị chung cho các màn hình module.
+--}}@extends('layouts.app')
 @section('title', $moduleTitle.' · Airline Smart')
 @section('content')
 <div class="module-dashboard" data-module="{{ $module }}">

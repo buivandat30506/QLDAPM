@@ -1,4 +1,9 @@
-@extends('modules._shell')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thông tin thiết bị và dữ liệu cảm biến.
+--}}@extends('modules._shell')
 @section('module-body')
 <div class="module-grid module-grid-main">
     <section class="card-surface module-panel module-panel-wide"><div class="module-panel-heading"><div><span class="eyebrow">Thiết bị sân bay</span><h2>Thiết bị và dữ liệu cảm biến</h2></div><a class="btn btn-sm btn-outline-primary" href="/workspace/iot">Xem chi tiết</a></div><div class="table-responsive"><table class="table align-middle module-table"><thead><tr><th>Thiết bị</th><th>Sân bay</th><th>Giá trị mới nhất</th><th>Cập nhật cuối</th></tr></thead><tbody>@forelse($devices as $device)<tr><td><strong>{{ $device->code }}</strong></td><td>{{ $device->airport_code }}</td><td>{{ $device->latest_value ?? '—' }} <small>ngưỡng {{ $device->threshold }}</small></td><td>{{ $device->last_event_at ?: '—' }}</td></tr>@empty<tr><td colspan="4" class="empty">Chưa có thiết bị.</td></tr>@endforelse</tbody></table></div></section>

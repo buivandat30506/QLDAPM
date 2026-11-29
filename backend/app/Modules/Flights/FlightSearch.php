@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tìm hành trình và lọc theo thời gian, giá, hãng, hạng vé và số điểm dừng.
+ */
 
 namespace App\Modules\Flights;
 
@@ -15,6 +21,7 @@ class FlightSearch
 
     public const SORTS = ['recommended' => 'Đề xuất', 'price_asc' => 'Giá thấp nhất', 'price_desc' => 'Giá cao nhất', 'duration' => 'Bay nhanh nhất', 'departure' => 'Khởi hành sớm nhất', 'arrival' => 'Đến sớm nhất'];
 
+    // Tìm và lọc các hành trình phù hợp yêu cầu của hành khách.
     public function search(array $filters): array
     {
         $filters += ['sort' => 'recommended', 'passenger_count' => 1];
@@ -85,10 +92,10 @@ class FlightSearch
         return compact('flights', 'filters', 'facets', 'dates');
     }
 
+    // Tính miền giá/thời gian toàn cục cho các bộ lọc hành trình.
     private function globalRanges(Collection $legs): array
     {
-        // Every visible future leg, all routes/dates/fares, and every valid path of
-        // up to three legs. Do not materialize every itinerary just for six bounds.
+        // Tính giới hạn bộ lọc từ các chặng còn bán, không dựng mọi hành trình tối đa ba chặng.
         $signature = $legs->map(fn ($f) => [$f->id, $f->origin, $f->destination, $f->departure, $f->arrival,
             $f->all_fares->map(fn ($fare) => [$fare->code, $fare->price])->all(),
         ])->all();
@@ -147,11 +154,12 @@ class FlightSearch
         });
     }
 
+    // Bổ sung dữ liệu chuyến, giá/tồn chỗ và thuộc tính cho kết quả tìm kiếm.
     private function hydrate(Collection $flights): Collection
     {
         $ids = $flights->pluck('id');
         $stocks = DB::table('inventory')->whereIn('flight_id', $ids)->get()->keyBy('flight_id');
-        // Include inactive economy records so their closure cannot become a fallback fare.
+        // Giữ cả hạng phổ thông đã đóng để không vô tình thay bằng giá mặc định.
         $fares = DB::table('fare_classes')->whereIn('flight_id', $ids)->get()->groupBy('flight_id');
         $usage = DB::table('bookings')->whereIn('flight_id', $ids)->where(fn ($q) => $q
             ->whereIn('status', ['PAYMENT_PENDING', 'CONFIRMED', 'CHECKED_IN', 'BOARDED', 'REFUND_PENDING', 'EXCHANGE_PENDING'])
@@ -196,11 +204,10 @@ class FlightSearch
         })->filter()->values();
     }
 
+    // Kiểm tra một lựa chọn chuyến có đáp ứng các bộ lọc đang bật.
     private function filterFlight(object $original, array $filters): ?object
     {
-        // A carrier filter applies to the complete itinerary.  A mixed-carrier
-        // self-transfer must only be shown when every operating carrier is
-        // explicitly selected, otherwise the result is misleading.
+        // Chỉ hiển thị hành trình nhiều hãng khi tất cả các hãng khai thác đều được chọn trong bộ lọc.
         if (! empty($filters['carriers']) && array_diff($original->carrier_codes, $filters['carriers'])) {
             return null;
         }
@@ -245,6 +252,7 @@ class FlightSearch
         return $f;
     }
 
+    // Tổng hợp danh sách hành trình hoặc các tổ hợp chuyến phù hợp bộ lọc.
     private function journeys(Collection $legs, array $filters): Collection
     {
         $origin = $filters['origin'] ?? null;
@@ -273,7 +281,7 @@ class FlightSearch
             }
         };
         foreach ($starts as $first) {
-            // Connections require both endpoints; an unfiltered landing page lists direct flights.
+            // Chỉ tìm chuyến nối khi đủ điểm đi và đến; trang chưa lọc chỉ liệt kê chuyến thẳng.
             if (! $origin || ! $destination) {
                 if (! $destination || $first->destination === $destination) {
                     $paths[] = [$first];
@@ -300,7 +308,7 @@ class FlightSearch
             $f->self_transfer = count($f->carrier_codes) > 1;
             $f->is_demo = count(array_filter(array_column($path, 'demo_source'))) > 0;
             $f->journey_key = implode('-', array_column($path, 'id'));
-            // A connection must not look like a single bookable flight to API clients.
+            // Phân biệt hành trình nối chuyến với một chuyến đơn trong kết quả API.
             $f->id = count($path) > 1 ? $f->journey_key : $first->id;
             $f->stop_count = count($path) - 1;
             $f->via = array_map(fn ($leg) => $leg->destination, array_slice($path, 0, -1));

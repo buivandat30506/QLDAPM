@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị dữ liệu nền/demo cho routes, airports, airport_resources, aircraft, flights, inventory.
+ */
 
 namespace Database\Seeders;
 
@@ -18,7 +24,7 @@ final class MarketplaceFlightSeeder
         'PQC' => ['Sân bay quốc tế Phú Quốc', 'Phú Quốc'], 'DLI' => ['Sân bay Liên Khương', 'Đà Lạt'],
     ];
 
-    // Each aircraft returns to its starting airport; all times are Vietnam local time.
+    // Mỗi tàu bay quay về sân bay xuất phát, toàn bộ thời gian dùng múi giờ Việt Nam.
     public const ROTATIONS = [
         [
             ['HAN', 'SGN', '06:50', 135, 1850000, 1160], ['SGN', 'HAN', '11:30', 135, 1790000, 1160],
@@ -39,6 +45,7 @@ final class MarketplaceFlightSeeder
         ],
     ];
 
+    // Lập phương án tạo lịch bay mẫu nhiều hãng.
     public function plan(Carbon $start, int $days): array
     {
         $start = $start->copy()->tz('Asia/Ho_Chi_Minh')->startOfDay();
@@ -75,6 +82,7 @@ final class MarketplaceFlightSeeder
         return $rows;
     }
 
+    // Tạo lịch và chuyến bay mẫu theo phương án.
     public function generate(Carbon $start, int $days): array
     {
         $plan = $this->plan($start, $days);

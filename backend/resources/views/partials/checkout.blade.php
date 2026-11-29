@@ -1,4 +1,9 @@
-@if($checkout && $checkout->status==='READY')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị phương thức và hướng dẫn thanh toán.
+--}}@if($checkout && $checkout->status==='READY')
 @if($checkout->method==='BANK')
 @php($bank=json_decode($checkout->bank_details,true))
 @php($bankQr=app(\App\Modules\Finance\BankTransferQr::class)->svg($bank, (int)$booking->amount, $checkout->mode))

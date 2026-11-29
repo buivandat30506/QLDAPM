@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thông báo của người dùng.
+--}}@extends('layouts.app')
 @section('content')
 @if(($unreadCount ?? 0) > 0)
 <form method="post" action="/workspace/actions/read_all_notices" class="mb-4">@csrf<button class="btn btn-outline-primary">Đánh dấu tất cả đã đọc</button></form>

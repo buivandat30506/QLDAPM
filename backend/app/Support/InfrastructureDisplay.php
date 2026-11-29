@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Nhãn/trạng thái/vị trí/quan hệ cha con phục vụ hiển thị hạ tầng.
+ */
 
 namespace App\Support;
 
@@ -6,7 +12,7 @@ use Illuminate\Support\Collection;
 
 final class InfrastructureDisplay
 {
-    /** A derived label only; never persist it as a verified name. */
+    // Tạo nhãn hiển thị từ dữ liệu hiện có, không lưu nhãn này thành tên đã xác minh.
     public static function name(object $record): string
     {
         if (trim($record->name ?? '') !== '') {
@@ -17,6 +23,7 @@ final class InfrastructureDisplay
         return preg_match('/^'.preg_quote($label, '/').'\s/iu', $code) ? $code : trim($label.' '.$code);
     }
 
+    // Đổi mã loại hạ tầng thành tên hiển thị.
     public static function typeName(string $type): string
     {
         return match ($type) {
@@ -26,12 +33,13 @@ final class InfrastructureDisplay
         };
     }
 
-    /** Kept for callers using the previous table helper. */
+    // Giữ cách lấy tên hiển thị cho những nơi vẫn dùng hàm hỗ trợ cũ.
     public static function tableName(object $record): string
     {
         return self::name($record);
     }
 
+    // Tạo nhãn và sắc thái hiển thị trạng thái hạ tầng.
     public static function state(bool $active, ?string $condition): array
     {
         if (! $active) {
@@ -47,6 +55,7 @@ final class InfrastructureDisplay
         } + ['description' => 'Tình trạng khai thác của hạ tầng.'];
     }
 
+    // Lấy các loại cha hợp lệ của một loại hạ tầng.
     public static function parentTypes(string $type): array
     {
         return match ($type) {
@@ -57,6 +66,7 @@ final class InfrastructureDisplay
         };
     }
 
+    // Lọc lựa chọn cha và loại bỏ quan hệ không hợp lệ/tự tham chiếu.
     public static function parentChoices(Collection $rows, string $type, ?int $id): Collection
     {
         $byId = $rows->keyBy('id');
@@ -79,6 +89,7 @@ final class InfrastructureDisplay
         })->values();
     }
 
+    // Tạo nhãn vị trí hạ tầng từ thông tin hiện có.
     public static function location(object $record, Collection $parents): string
     {
         if (empty($record->airport_code)) {

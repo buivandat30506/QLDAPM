@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Danh mục loại hạ tầng và nhãn tiếng Việt dùng chung.
+ */
 
 namespace App\Support;
 
@@ -27,6 +33,7 @@ final class InfrastructureCatalog
 
     public const PROFILE_TABLES = ['TERMINAL' => 'terminals', 'ZONE' => 'zones', 'GATE' => 'gates', 'COUNTER' => 'counters', 'JET_BRIDGE' => 'assets', 'BELT' => 'belts', 'RUNWAY' => 'runways', 'TAXIWAY' => 'taxiways', 'STAND' => 'stands'];
 
+    // Đổi mã thuộc tính hạ tầng thành nhãn hiển thị.
     public static function label(string $code): string
     {
         if (isset(self::LABELS[$code])) {
@@ -45,6 +52,7 @@ final class InfrastructureCatalog
 
     public const SCHEDULED_TYPES = ['GATE', 'COUNTER', 'STAND'];
 
+    // Lấy danh mục loại hạ tầng và thuộc tính được hỗ trợ.
     public static function types(): array
     {
         $groups = [

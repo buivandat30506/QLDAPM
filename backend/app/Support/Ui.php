@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Định dạng tiền, thời gian, vai trò, trạng thái và tên chuyến bay.
+ */
 
 namespace App\Support;
 
@@ -6,6 +12,7 @@ use Carbon\Carbon;
 
 class Ui
 {
+    // Đổi mã nghiệp vụ thành nhãn tiếng Việt.
     public static function label(?string $value): string
     {
         if($value==='PARTIAL')return 'Xử lý một phần';
@@ -24,21 +31,25 @@ class Ui
         ][$value] ?? ($value ?? '—');
     }
 
+    // Đổi mã vai trò thành tên tiếng Việt trên giao diện.
     public static function role(string $role): string
     {
         return ['passenger' => 'Khách hàng', 'airport_agent' => 'Nhân viên sân bay', 'operations' => 'Điều hành khai thác', 'ops_manager' => 'Quản lý khai thác', 'data_admin' => 'Quản lý danh mục', 'fleet_manager' => 'Quản lý đội tàu', 'maintenance' => 'Kỹ thuật bảo dưỡng', 'crew_scheduler' => 'Điều phối tổ bay', 'ground_agent' => 'Nhân viên mặt đất', 'finance' => 'Nhân viên tài chính', 'customer_service' => 'Chăm sóc khách hàng', 'analyst' => 'Chuyên viên phân tích', 'integration_admin' => 'Quản lý thiết bị và kết nối', 'auditor' => 'Kiểm toán viên', 'admin' => 'Quản trị viên'][$role] ?? $role;
     }
 
+    // Định dạng thời điểm để hiển thị trên giao diện.
     public static function date($value, string $format = 'H:i d/m/Y'): string
     {
         return $value ? Carbon::parse($value)->tz('Asia/Ho_Chi_Minh')->format($format) : '—';
     }
 
+    // Định dạng số tiền theo quy ước VND của giao diện.
     public static function money($value): string
     {
         return number_format((int) $value, 0, ',', '.').' ₫';
     }
 
+    // Tạo nhãn hiển thị chuyến bay.
     public static function flight(object $f): string
     {
         return $f->number.' · '.$f->origin.' → '.$f->destination.' · '.self::date($f->departure);

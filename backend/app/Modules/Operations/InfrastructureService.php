@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra dữ liệu, tạo/đề nghị/duyệt hạ tầng và điều kiện phân bổ.
+ */
 
 namespace App\Modules\Operations;
 
@@ -15,6 +21,7 @@ use Illuminate\Validation\ValidationException;
 
 class InfrastructureService
 {
+    // Kiểm tra thông tin hạ tầng và các ràng buộc theo loại.
     public function validate(array $input, ?object $current = null, ?array $legacyIgnore = null): array
     {
         $rules = [
@@ -97,6 +104,7 @@ class InfrastructureService
         return $data;
     }
 
+    // Tạo hồ sơ hạ tầng và lưu nguồn dữ liệu.
     public function create(User $user, array $input, string $entryMethod = 'AUTHORIZED_ENTRY'): object
     {
         Access::role($user, 'data_admin');
@@ -122,11 +130,13 @@ class InfrastructureService
         }, 3);
     }
 
+    // Chỉ lấy các trường lõi được phép của bản ghi hạ tầng.
     private function core(array $data): array
     {
         return array_intersect_key($data, array_flip(['airport_code', 'code', 'name', 'type_code', 'parent_id', 'active', 'technical_state', 'description']));
     }
 
+    // Chụp thông tin hạ tầng để đối chiếu thay đổi.
     public function snapshot(int $id): array
     {
         $db = DB::connection('ops');
@@ -141,9 +151,10 @@ class InfrastructureService
         return $row;
     }
 
+    // Chuẩn hóa bản dữ liệu hạ tầng để đối chiếu thay đổi.
     private function stable(array $value): array
     {
-        // Absent nullable profiles in proposals captured before the additive schema are equivalent to NULL.
+        // Thuộc tính cho phép rỗng chưa có trong đề nghị cũ được xem là NULL.
         if (isset($value['profiles']) && is_array($value['profiles'])) {
             if (($value['profiles']['terminals']['terminal_scope'] ?? null) === null) {
                 unset($value['profiles']['terminals']['terminal_scope']);
@@ -163,6 +174,7 @@ class InfrastructureService
         return $value;
     }
 
+    // Lập đề nghị thay đổi hồ sơ hạ tầng.
     public function propose(User $user, int $id, array $input, string $reason): object
     {
         Access::role($user, 'data_admin');
@@ -180,6 +192,7 @@ class InfrastructureService
         }, 3);
     }
 
+    // Duyệt và áp dụng đề nghị thay đổi hạ tầng.
     public function approve(User $user, int $changeId): object
     {
         Access::role($user, 'data_admin');
@@ -215,6 +228,7 @@ class InfrastructureService
         }, 3);
     }
 
+    // Ghi các thuộc tính chuyên biệt theo loại hạ tầng.
     private function profiles(int $id, array $data): void
     {
         $db = DB::connection('ops');
@@ -250,7 +264,7 @@ class InfrastructureService
             if (! array_key_exists($field, $data)) {
                 continue;
             }
-            // Association changes are versioned in master_changes/audit; physical IDs are retained.
+            // Ghi phiên bản và nhật ký khi đổi liên kết, giữ nguyên mã định danh vật lý.
             $db->table('infrastructure_links')->where('source_id', $id)->where('relation', $relation)->whereNotIn('target_id', $data[$field])->delete();
             foreach ($data[$field] as $target) {
                 if (! $db->table('infrastructure_links')->where('source_id', $id)->where('target_id', $target)->where('relation', $relation)->exists()) {
@@ -260,11 +274,13 @@ class InfrastructureService
         }
     }
 
+    // Ghi nguồn/tham chiếu và cách nhập của bản ghi hạ tầng.
     private function recordSource(int $id, User $user, array $data, string $method): void
     {
         DB::connection('ops')->table('infrastructure_sources')->insert(['infrastructure_id' => $id, 'entry_method' => $method, 'source_reference' => $data['source_reference'] ?? null, 'recorded_by' => $user->id, 'created_at' => now()]);
     }
 
+    // Kiểm tra hạ tầng còn đủ điều kiện nhận phân bổ cho chuyến.
     public function assertAllocatable(object $resource): void
     {
         abort_unless($resource->active && in_array($resource->type, InfrastructureCatalog::SCHEDULED_TYPES, true), 409, 'Tài nguyên không phù hợp để phân bổ.');
@@ -275,6 +291,7 @@ class InfrastructureService
         }
     }
 
+    // Ghi nhận dữ liệu mẫu đã được sử dụng trong nghiệp vụ.
     public function recordFixtureUse(object $resource, User $actor, string $purpose): void
     {
         if ($resource->infrastructure_id && DB::connection('ops')->table('infrastructure_sources')->where('infrastructure_id', $resource->infrastructure_id)->where('entry_method', 'LOCAL_FIXTURE')->exists()) {

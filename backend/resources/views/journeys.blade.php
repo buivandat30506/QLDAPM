@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị danh sách hành trình của hành khách.
+--}}@extends('layouts.app')
 @section('content')<form method="get" action="/journeys" class="card-surface journey-filters mb-4" aria-label="Lọc lịch sử đặt vé">
     <div class="row g-3 align-items-end">
         <div class="col-md-6"><label class="form-label" for="journey-query">Mã đặt chỗ</label><input class="form-control" id="journey-query" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nhập mã đặt chỗ"></div>

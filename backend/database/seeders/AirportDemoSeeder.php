@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 02/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn bị dữ liệu nền/demo cho airports, airport_resources, routes, aircraft, crew_members, flights.
+ */
 
 namespace Database\Seeders;
 
@@ -58,7 +64,7 @@ class AirportDemoSeeder extends Seeder
         ['CAH', 'Cà Mau', 'Cà Mau'], ['VDO', 'Vân Đồn', 'Quảng Ninh'],
     ];
 
-    // Durations, prices, aircraft and timetables below are test assumptions.
+    // Thời lượng, giá vé, tàu bay và lịch bên dưới là dữ liệu giả định để thử nghiệm.
     private const PAIRS = [
         ['HAN', 'SGN', 135, 1160, 'A321', 220, 1590000],
         ['HAN', 'DAD', 80, 630, 'A320', 180, 1090000],
@@ -84,6 +90,7 @@ class AirportDemoSeeder extends Seeder
         ['SGN', 'VDO', 130, 1150, 'A321', 220, 1590000],
     ];
 
+    // Tạo bộ dữ liệu sân bay và kịch bản trình diễn.
     public function generate(callable $progress, ?string $directory = null): void
     {
         if (! Schema::connection('ops')->hasTable('devices')) {
@@ -123,16 +130,19 @@ class AirportDemoSeeder extends Seeder
         $progress('Dataset verified: '.json_encode($this->state['counts'], JSON_UNESCAPED_UNICODE));
     }
 
+    // Chọn mốc thời gian để tạo lịch trình diễn nhất quán.
     private function anchor(): Carbon
     {
         return Carbon::parse($this->state['anchor'])->utc();
     }
 
+    // Lưu trạng thái bộ dữ liệu trình diễn đang tạo.
     private function save(): void
     {
         File::replace($this->directory.'/state.json', json_encode($this->state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 
+    // Tạo dữ liệu mẫu theo từng bước để có thể tiếp tục mà không tạo trùng.
     private function step(string $key, callable $action): mixed
     {
         if (array_key_exists($key, $this->state['steps'])) {
@@ -145,6 +155,7 @@ class AirportDemoSeeder extends Seeder
         return $result;
     }
 
+    // Tạo/tra tài khoản mẫu và tập vai trò phục vụ kịch bản.
     private function account(string $key, string $name, string $role, ?string $airport = null, array $extra = []): User
     {
         $email = 'demo.'.$key.'@airline.test';
@@ -160,11 +171,13 @@ class AirportDemoSeeder extends Seeder
         return $this->users[$key] = $u;
     }
 
+    // Tra tài khoản mẫu theo địa chỉ email.
     private function user(string $role, ?string $airport = null): User
     {
         return $this->users[$role.($airport ? '.'.strtolower($airport) : '')];
     }
 
+    // Chuẩn bị hạ tầng mẫu gắn với sân bay.
     private function infrastructure(): void
     {
         $db = DB::connection('ops');
@@ -206,6 +219,7 @@ class AirportDemoSeeder extends Seeder
         $this->save();
     }
 
+    // Tạo tên hiển thị cho đối tượng trong bộ dữ liệu trình diễn.
     private function name(int $i): string
     {
         $families = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ'];
@@ -215,6 +229,7 @@ class AirportDemoSeeder extends Seeder
         return $families[$i % count($families)].' '.$middles[intdiv($i, 12) % count($middles)].' '.$names[intdiv($i, 120) % count($names)];
     }
 
+    // Tạo/tra tàu bay mẫu với loại và sức chứa.
     private function plane(string $registration, string $type, int $capacity, string $status = 'AVAILABLE'): object
     {
         $db = DB::connection('ops');
@@ -223,6 +238,7 @@ class AirportDemoSeeder extends Seeder
         return $db->table('aircraft')->where('registration', $registration)->first();
     }
 
+    // Chuẩn bị tổ bay mẫu có năng lực phục vụ lịch trình diễn.
     private function team(string $prefix, string $type): array
     {
         $ids = [];
@@ -236,6 +252,7 @@ class AirportDemoSeeder extends Seeder
         return $ids;
     }
 
+    // Chuẩn bị đội tàu bay mẫu theo kịch bản.
     private function fleet(): void
     {
         foreach (self::PAIRS as $i => $pair) {
@@ -253,6 +270,7 @@ class AirportDemoSeeder extends Seeder
         $db->table('crew_members')->insertOrIgnore(['code' => 'DEMO-LICENSE-EXPIRED', 'name' => 'Trần Thu Hương', 'position' => 'CABIN', 'qualification' => 'A320', 'license_expires' => now()->subDays(3)->toDateString(), 'available' => false]);
     }
 
+    // Tạo lịch/chuyến mẫu và quan hệ nguồn lực cần thiết.
     private function timetable(callable $progress): void
     {
         $today = $this->anchor()->tz('Asia/Ho_Chi_Minh')->startOfDay();
@@ -276,6 +294,7 @@ class AirportDemoSeeder extends Seeder
         }
     }
 
+    // Tạo một chuyến mẫu có thông tin và trạng thái được yêu cầu.
     private function fixtureFlight(string $number, string $origin, string $destination, Carbon $departure, int $minutes, object $plane, array $crew, int $price, string $status = 'SCHEDULED'): object
     {
         $db = DB::connection('ops');
@@ -318,11 +337,12 @@ class AirportDemoSeeder extends Seeder
         return $db->table('flights')->find($id);
     }
 
+    // Đọc thông tin bộ dữ liệu trình diễn đã tạo.
     private function manifest(object $f, int $count, int $offset): void
     {
         $bookings = $tickets = $payments = $ledger = $passes = [];
         $seats = array_map(fn ($i) => (intdiv($i, 6) + 1).chr(65 + $i % 6), range(0, (int) DB::table('inventory')->where('flight_id', $f->id)->value('capacity') - 1));
-        // Keep snapshot imports bounded and coherent across the three databases.
+        // Giới hạn lượng dữ liệu nhập và giữ nhất quán giữa ba miền dữ liệu.
         for ($i = 0; $i < $count; $i++) {
             $u = $this->passengers[($offset * 29 + $i) % count($this->passengers)];
             $key = 'demo-manifest-'.$f->id.'-'.$i;
@@ -370,6 +390,7 @@ class AirportDemoSeeder extends Seeder
         });
     }
 
+    // Chuyển tiếp các sự kiện đang chờ của kịch bản trình diễn.
     private function relay(): void
     {
         for ($i = 0; $i < 12; $i++) {
@@ -388,6 +409,7 @@ class AirportDemoSeeder extends Seeder
         throw new \RuntimeException('Outbox did not finish within twelve delivery rounds.');
     }
 
+    // Ghi một kịch bản mẫu vào manifest theo định danh.
     private function scenario(string $key, string $description, callable $action): mixed
     {
         $result = $this->step('scenario:'.$key, $action);
@@ -397,6 +419,7 @@ class AirportDemoSeeder extends Seeder
         return $result;
     }
 
+    // Chuẩn bị dữ liệu dịch vụ/tài nguyên cho chuyến mẫu.
     private function serviceFlight(string $number, int $minutesFromNow, string $status = 'SCHEDULED', string $type = 'A320'): object
     {
         $reserve = $this->reserves[$type];
@@ -404,6 +427,7 @@ class AirportDemoSeeder extends Seeder
         return $this->fixtureFlight($number, 'HAN', 'SGN', $this->anchor()->addMinutes($minutesFromNow), 135, $reserve['plane'], $this->team('DEMO-'.$number, $type), 1590000, $status);
     }
 
+    // Đưa đặt chỗ mẫu qua luồng thanh toán giả lập và chuyển tiếp sự kiện.
     private function paid(User $u, object $f, string $key, string $method = 'VNPAY', ?object $existing = null): object
     {
         $b = $existing ?? app(BookingService::class)->hold($u->id, $f->id, 'demo-'.$key);
@@ -426,6 +450,7 @@ class AirportDemoSeeder extends Seeder
         return DB::table('bookings')->find($b->id);
     }
 
+    // Chuẩn bị tập kịch bản nghiệp vụ dùng trình diễn.
     private function scenarios(): void
     {
         $ops = app(OperationsService::class);
@@ -528,6 +553,7 @@ class AirportDemoSeeder extends Seeder
         $this->moreScenarios($source, $checkinFlight, $boardingFlight);
     }
 
+    // Bổ sung các quan hệ/dữ liệu mẫu còn thiếu của bộ trình diễn.
     private function enrich(): void
     {
         $backfillCheckouts = function () {
@@ -661,6 +687,7 @@ class AirportDemoSeeder extends Seeder
         $this->step('enrich:checkouts-final-v3', $backfillCheckouts);
     }
 
+    // Bổ sung các kịch bản mẫu nâng cao vào bộ dữ liệu.
     private function moreScenarios(object $source, object $checkinFlight, object $boardingFlight): void
     {
         $ops = app(OperationsService::class);
@@ -784,6 +811,7 @@ class AirportDemoSeeder extends Seeder
         });
     }
 
+    // Kiểm tra các dữ liệu và quan hệ bắt buộc của bộ trình diễn.
     private function verify(): void
     {
         $db = DB::connection('ops');
@@ -818,6 +846,7 @@ class AirportDemoSeeder extends Seeder
         }
     }
 
+    // Tổng hợp số lượng dữ liệu và kịch bản trình diễn đã tạo.
     private function report(): void
     {
         $report = "# Bộ dữ liệu thử nghiệm sân bay\n\nTạo lúc ".$this->anchor()->tz('Asia/Ho_Chi_Minh')->format('H:i d/m/Y')." (giờ Việt Nam).\n\n";

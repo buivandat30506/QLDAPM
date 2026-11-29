@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Kiểm kê/lập phương án/xóa tinh gọn dữ liệu với guard và bằng chứng.
+ */
 
 namespace App\Support;
 
@@ -15,6 +21,7 @@ final class CorePruning
         'finance' => ['reconciliation_adjustments', 'reconciliation_imports', 'financial_adjustments', 'statement_rows', 'statement_batches', 'reconciliation_entries', 'reconciliation_runs', 'reconciliation_reason_codes', 'fee_catalog'],
     ];
 
+    // Chặn tinh gọn dữ liệu ngoài môi trường hoặc cấu hình cho phép.
     public static function guard(): void
     {
         if (! app()->environment('local', 'testing')) {
@@ -27,12 +34,13 @@ final class CorePruning
         }
     }
 
+    // Kiểm kê bảng, dữ liệu và tham chiếu để lập phương án an toàn.
     public static function inventory(): array
     {
         $data = ScopeData::inventory();
         foreach ($data['nodes'] as $node => &$meta) {
             $db = DB::connection($node);
-            // FILE_SIZE/ALLOCATED_SIZE are actual tablespace sizes, not TABLE_ROWS/DATA_LENGTH estimates.
+            // Dùng FILE_SIZE và ALLOCATED_SIZE để lấy dung lượng thực, không dùng số ước tính từ TABLE_ROWS và DATA_LENGTH.
             $spaces = collect($db->select('SELECT NAME, FILE_SIZE, ALLOCATED_SIZE FROM information_schema.INNODB_TABLESPACES WHERE SUBSTRING_INDEX(NAME, ?, 1) = ?', ['/', $db->getDatabaseName()]))->keyBy(fn ($r) => substr($r->NAME, strpos($r->NAME, '/') + 1));
             foreach ($meta['tables'] as $table => &$info) {
                 $space = $spaces->get($table) ?? throw new \RuntimeException('Missing physical tablespace: '.$table);
@@ -69,6 +77,7 @@ final class CorePruning
         return $data;
     }
 
+    // Xác định thứ tự xử lý bảng theo quan hệ khóa ngoại.
     public static function dropOrder(string $node, array $tables): array
     {
         $db = DB::connection($node);
@@ -110,6 +119,7 @@ final class CorePruning
         return $order;
     }
 
+    // Lập phương án tinh gọn dữ liệu dựa trên các phụ thuộc.
     public static function plan(array $inventory): array
     {
         self::guard();
@@ -140,7 +150,7 @@ final class CorePruning
         $tickets = $db->table('tickets')->whereIn('booking_id', $ids)->get()->groupBy('booking_id');
         $bags = $db->table('baggage')->whereIn('booking_id', $ids)->get()->groupBy('booking_id');
         $protected = [];
-        // Any non-archived booking relation fences the group out of sampling.
+        // Loại khỏi tập lấy mẫu nếu còn liên kết với đặt chỗ chưa lưu trữ.
         foreach (['mysql', 'finance'] as $node) {
             $d = DB::connection($node);
             foreach ($inventory['nodes'][$node]['tables'] as $table => $info) {
@@ -229,6 +239,7 @@ final class CorePruning
         return $plan;
     }
 
+    // Áp dụng phương án tinh gọn sau khi xác minh dữ liệu.
     public static function apply(array $plan, array $inventory): array
     {
         self::guard();
@@ -246,7 +257,7 @@ final class CorePruning
                 }
             }
         }
-        // Validate every exact row fingerprint before the first mutation.
+        // Kiểm tra mã đối chiếu của từng bản ghi trước khi bắt đầu sửa dữ liệu.
         foreach ($plan['delete'] as $set) {
             foreach (array_chunk($set['rows'], 500) as $chunk) {
                 $pk = array_key_first($chunk[0]['pk']);
@@ -259,7 +270,7 @@ final class CorePruning
             }
         }
         $counts = [];
-        // Retire only this unused nullable integration, never FOREIGN_KEY_CHECKS.
+        // Chỉ bỏ liên kết rỗng không còn dùng, không tắt FOREIGN_KEY_CHECKS.
         DB::connection('ops')->getSchemaBuilder()->table('aircraft', fn ($t) => $t->dropForeign('aircraft_model_id_foreign'));
         foreach ($plan['delete'] as $set) {
             $d = DB::connection($set['node']);

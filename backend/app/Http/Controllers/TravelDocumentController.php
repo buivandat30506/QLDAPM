@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Hiển thị vé/thẻ lên tàu và QR theo quyền sở hữu.
+ */
 
 namespace App\Http\Controllers;
 
@@ -13,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 
 class TravelDocumentController extends Controller
 {
+    // Hiển thị vé và thẻ lên tàu của đúng hành khách.
     public function show(Request $r, string $id, string $kind = 'ticket')
     {
         $b = DB::table('bookings')->find($id) ?? abort(404);

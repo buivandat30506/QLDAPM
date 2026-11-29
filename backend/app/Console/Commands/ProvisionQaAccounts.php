@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị tài khoản/nhóm quyền phục vụ kiểm chứng local.
+ */
 
 namespace App\Console\Commands;
 
@@ -15,6 +21,7 @@ class ProvisionQaAccounts extends Command
 
     protected $description = 'Provision opt-in local/test QA accounts without changing existing users';
 
+    // Chuẩn bị tài khoản/nhóm quyền phục vụ kiểm chứng cục bộ.
     public function handle(): int
     {
         if (! app()->environment(['local', 'testing']) || ! config('airline.qa_enabled')) {
@@ -70,7 +77,10 @@ class ProvisionQaAccounts extends Command
         return self::SUCCESS;
     }
 
-    /** @return list<array{email:string,name:string,primary_role:string,roles:list<string>,airport_code:?string,scope_all:bool}> */
+    /**
+     * Tạo danh sách tài khoản và vai trò phục vụ kiểm chứng.
+     * @return list<array{email:string,name:string,primary_role:string,roles:list<string>,airport_code:?string,scope_all:bool}>
+     */
     private function accounts(): array
     {
         $primary = (string) config('airline.qa_role');
@@ -94,7 +104,10 @@ class ProvisionQaAccounts extends Command
         return $accounts;
     }
 
-    /** @param list<array{email:string,name:string,primary_role:string,roles:list<string>,airport_code:?string,scope_all:bool}> $accounts */
+    /**
+     * Đối chiếu danh sách tài khoản QA với các quyền/phạm vi yêu cầu.
+     * @param list<array{email:string,name:string,primary_role:string,roles:list<string>,airport_code:?string,scope_all:bool}> $accounts
+     */
     private function validateAccounts(array $accounts): void
     {
         $ops = DB::connection('ops');

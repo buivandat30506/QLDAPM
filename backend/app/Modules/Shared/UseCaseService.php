@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều phối các thao tác bổ sung của Use Case theo quyền và transaction.
+ */
 
 namespace App\Modules\Shared;
 
@@ -9,15 +15,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Transactional handlers for the data and workflow objects introduced by the
- * Use Case specification.  The existing domain services remain the source of
- * truth for booking and flight state machines; this service owns the smaller
- * master-data, configuration and evidence records around them.
+ * Xử lý dữ liệu danh mục, cấu hình và hồ sơ nghiệp vụ trong giao dịch; trạng thái đặt chỗ và chuyến bay vẫn do các dịch vụ chuyên trách quản lý.
  */
 class UseCaseService
 {
     private const OPS_ROLES = ['operations', 'ops_manager'];
 
+    // Điều phối thao tác theo mã nghiệp vụ trong giao dịch.
     public function execute(User $user, string $action, array $input): object
     {
         $method = match ($action) {
@@ -31,11 +35,13 @@ class UseCaseService
         return DB::connection('ops')->transaction(fn () => $this->{$method}($user, $input), 3);
     }
 
+    // Kiểm tra dữ liệu đầu vào theo quy tắc của thao tác nghiệp vụ.
     private function validate(array $input, array $rules): array
     {
         return Validator::make($input, $rules)->validate();
     }
 
+    // Chọn connection khai thác sau khi kiểm tra phạm vi cần thiết.
     private function ops(User $u): Connection
     {
         Access::role($u, ...self::OPS_ROLES);
@@ -43,16 +49,19 @@ class UseCaseService
         return DB::connection('ops');
     }
 
+    // Ghi nhận thay đổi nghiệp vụ bằng cơ chế nhật ký dùng chung.
     private function audit(string $action, int|string $id, User $u, ?string $before = null, ?string $after = null, string $node = 'mysql'): void
     {
         Audit::record($action, (string) $id, $before, $after, $u->id, $node);
     }
 
+    // Tạo cấu trúc kết quả gồm định danh, trạng thái và dữ liệu bổ sung.
     private function result(int|string $id, string $status = 'ACTIVE', array $extra = []): object
     {
         return (object) array_merge(['id' => $id, 'status' => $status], $extra);
     }
 
+    // Kiểm tra và cập nhật thông tin sân bay theo Use Case.
     private function airportUpdate(User $u, array $input): object
     {
         Access::role($u, 'data_admin');
@@ -71,6 +80,7 @@ class UseCaseService
         return $this->result($d['code']);
     }
 
+    // Tạo/cập nhật vùng hạ tầng sân bay trong luồng Use Case.
     private function airportArea(User $u, array $input): object
     {
         Access::role($u, 'data_admin');
@@ -99,6 +109,7 @@ class UseCaseService
         return $this->result($id);
     }
 
+    // Lưu quy tắc lịch lặp theo dữ liệu được kiểm tra.
     private function seasonRule(User $u, array $input): object
     {
         $db = $this->ops($u);
@@ -132,6 +143,7 @@ class UseCaseService
         return $this->result($id, $d['status']);
     }
 
+    // Ghi thời gian khai thác thực tế và sự kiện chuyến liên quan.
     private function actualTime(User $u, array $input): object
     {
         Access::role($u, 'operations', 'ops_manager');

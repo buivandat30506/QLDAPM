@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị khung xem trước hành trình đã chọn.
+--}}@php
     $ui=\App\Support\Ui::class;
     $first=$quote['directions']['outbound'][0]->flight;
     $last=$quote['directions']['outbound'][count($quote['directions']['outbound'])-1]->flight;

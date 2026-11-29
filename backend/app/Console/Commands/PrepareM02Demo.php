@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn bị/kiểm kê/lưu trữ bộ dữ liệu trình diễn kế hoạch lịch bay.
+ */
 
 namespace App\Console\Commands;
 
@@ -12,6 +18,7 @@ class PrepareM02Demo extends Command
 
     protected $description = 'Prepare reproducible M02 workflows in an explicitly enabled local/test database';
 
+    // Chuẩn bị/kiểm kê/lưu trữ bộ dữ liệu trình diễn kế hoạch lịch bay.
     public function handle(M02Fixtures $fixtures): int
     {
         try {

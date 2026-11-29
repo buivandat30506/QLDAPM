@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị lịch bay nhiều hãng với dữ liệu mô phỏng.
+ */
 
 namespace App\Console\Commands;
 
@@ -15,6 +21,7 @@ final class DemoFlights extends Command
 
     protected $description = 'Add simulated multi-airline schedules, fares and connecting flights without resetting existing data';
 
+    // Chuẩn bị lịch bay nhiều hãng với dữ liệu mô phỏng.
     public function handle(): int
     {
         if (! app()->environment('local', 'testing')) {

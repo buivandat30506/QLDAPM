@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thông tin chi tiết hồ sơ sân bay.
+--}}@extends('layouts.app')
 @section('title', $airport->code.' · Hồ sơ sân bay · Airline Smart')
 @section('content')
 @php

@@ -1,4 +1,9 @@
-@extends('modules._shell')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị lịch bay và trạng thái khai thác.
+--}}@extends('modules._shell')
 @section('module-body')
 <div class="module-grid module-grid-main">
     <section class="card-surface module-panel module-panel-wide">

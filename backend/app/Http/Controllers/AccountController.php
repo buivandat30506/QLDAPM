@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Quản lý tài khoản, quyền truy cập và trạng thái kết nối dịch vụ.
+ */
 
 namespace App\Http\Controllers;
 
@@ -13,6 +19,7 @@ use Illuminate\Validation\Rules\Password;
 
 class AccountController extends Controller
 {
+    // Hiển thị danh sách tài khoản và bộ lọc quản trị.
     public function index(Request $r)
     {
         Access::role($r->user(), 'admin');
@@ -28,6 +35,7 @@ class AccountController extends Controller
         ]);
     }
 
+    // Tổng hợp trạng thái cấu hình email/thanh toán để quản trị xem.
     public function connections(Request $r)
     {
         Access::role($r->user(), 'admin');
@@ -37,6 +45,7 @@ class AccountController extends Controller
         return view('connections', compact('configured'));
     }
 
+    // Tạo tài khoản theo vai trò và phạm vi được cấp.
     public function create(Request $r)
     {
         Access::role($r->user(), 'admin');
@@ -56,6 +65,7 @@ class AccountController extends Controller
         return $r->expectsJson() ? response()->json($user, 201) : back()->with('message', 'Đã tạo tài khoản nhân viên. Nhân viên cần đổi mật khẩu khi đăng nhập lần đầu.');
     }
 
+    // Cập nhật trạng thái truy cập tài khoản theo quyền và dữ liệu yêu cầu.
     public function access(Request $r, int $id)
     {
         Access::role($r->user(), 'admin');

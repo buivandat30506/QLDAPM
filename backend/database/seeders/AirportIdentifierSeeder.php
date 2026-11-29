@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn bị dữ liệu nền/demo cho airports.
+ */
 
 namespace Database\Seeders;
 
@@ -9,12 +15,14 @@ use RuntimeException;
 
 class AirportIdentifierSeeder extends Seeder
 {
+    // Đồng bộ mã định danh sân bay từ bộ dữ liệu tham chiếu.
     public function run(): void
     {
         $result = $this->synchronize(true);
         $this->command?->line(json_encode($result, JSON_UNESCAPED_UNICODE));
     }
 
+    // Đồng bộ mã định danh sân bay từ nguồn tham chiếu vào dữ liệu.
     public function synchronize(bool $apply = false): array
     {
         if (! app()->environment(['local', 'testing'])) {

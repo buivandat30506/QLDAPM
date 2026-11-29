@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Check-in, cấp/đọc thẻ và kiểm tra QR lên tàu.
+ */
 
 namespace App\Modules\Boarding;
 
@@ -13,8 +19,10 @@ use Illuminate\Support\Facades\DB;
 
 class BoardingService
 {
+    // Khởi tạo dịch vụ check-in với dữ liệu đặt chỗ và chuyến bay.
     public function __construct(private CommerceRepository $repo, private FlightCatalog $catalog) {}
 
+    // Kiểm tra điều kiện làm thủ tục và cấp thông tin thẻ lên tàu.
     public function checkin(string $id, int $user, string $seat, ?int $actor = null): object
     {
         $b = $this->repo->owned($id, $user);
@@ -44,6 +52,7 @@ class BoardingService
         }, 3);
     }
 
+    // Đọc thẻ lên tàu của đúng chủ sở hữu sau khi kiểm tra điều kiện.
     public function pass(string $id, int $user): object
     {
         $this->repo->owned($id, $user);
@@ -54,6 +63,7 @@ class BoardingService
         return $pass;
     }
 
+    // Đối chiếu QR với chuyến bay và ghi nhận kết quả kiểm soát lên tàu.
     public function board(User $agent, int $flight, string $token): object
     {
         abort_unless(in_array($agent->role, ['airport_agent', 'admin'], true), 403);

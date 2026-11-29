@@ -1,3 +1,9 @@
+/**
+ * Người phụ trách: Phan Ngọc Vinh.
+ * Ngày thực hiện: 09/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Xử lý bộ lọc tìm chuyến, xem trước hành trình, trạng thái form và sidebar.
+ */
 document.documentElement.classList.add('js');
 
 document.querySelectorAll('[data-infra-type-picker]').forEach((picker) => {
@@ -22,6 +28,7 @@ document.querySelectorAll('[data-infrastructure-allocation]').forEach((form) => 
   const flight = form.querySelector('[name="flight_id"]');
   const resource = form.querySelector('[name="resource_id"]');
   if (!flight || !resource || ![...resource.options].some(option => option.dataset.airport)) return;
+  // Lọc tài nguyên theo sân bay của chuyến được chọn.
   const sync = () => {
     const airport = flight.selectedOptions[0]?.dataset.airport;
     [...resource.options].forEach(option => {
@@ -35,7 +42,7 @@ document.querySelectorAll('[data-infrastructure-allocation]').forEach((form) => 
   flight.addEventListener('change', sync); sync();
 });
 
-// Progressive enhancement only: GET filters and writes still work without JS.
+// Các bộ lọc và thao tác gửi biểu mẫu vẫn hoạt động khi tắt JavaScript.
 document.querySelectorAll('[data-airport-loading]').forEach((form) => {
   form.addEventListener('submit', () => {
     if (!form.checkValidity()) return;
@@ -57,10 +64,12 @@ document.querySelectorAll('[data-airport-page] a[href^="#"]').forEach((link) => 
   });
 });
 
+// Đọc mạng bay JSON từ data attribute để đồng bộ điểm đến theo sân bay đi.
 const parseNetwork = (form) => {
   try { return JSON.parse(form.dataset.routeNetwork || '{}'); } catch { return {}; }
 };
 
+// Lọc lựa chọn sân bay đến theo sân bay đi và mạng bay hiện có.
 function syncAirportDestinations(form) {
   const origin = form.querySelector('[data-airport-origin]');
   const destination = form.querySelector('[data-airport-destination]');
@@ -74,12 +83,14 @@ function syncAirportDestinations(form) {
   destination.disabled = !origin.value || !options.length;
 }
 
+// Định dạng giá hoặc thời lượng cho nhãn của bộ lọc khoảng.
 const formatRangeValue = (group, value) => {
   const number = Number(value);
   if (group.dataset.rangeUnit === 'money') return `${new Intl.NumberFormat('vi-VN').format(number)} VND`;
   return number >= 60 ? `${Math.floor(number / 60)}h ${String(number % 60).padStart(2, '0')}m` : `${number}m`;
 };
 
+// Khởi tạo thanh chọn khoảng, tay kéo và đồng bộ giá trị input.
 const initFlightRanges = (root) => {
   root?.querySelectorAll('[data-flight-range]').forEach((group) => {
     if (group.dataset.rangeReady === 'true') return;
@@ -100,6 +111,7 @@ const initFlightRanges = (root) => {
       handles[side].role = 'slider';
       handles[side].setAttribute('aria-label', side === 'min' ? 'Giá trị tối thiểu' : 'Giá trị tối đa');
     }
+    // Cập nhật vị trí tay kéo, vùng chọn và nhãn hiển thị của bộ lọc khoảng.
     const updateVisual = () => {
       const min = Number(lower.min);
       const max = Number(lower.max);
@@ -120,6 +132,7 @@ const initFlightRanges = (root) => {
         handles[side].setAttribute('aria-valuetext', formatRangeValue(group, input.value));
       }
     };
+    // Giới hạn và lưu một đầu mút của khoảng, sau đó đồng bộ phần hiển thị.
     const setValue = (side, raw, emit = true) => {
       const input = inputs[side];
       const other = inputs[side === 'min' ? 'max' : 'min'];
@@ -132,6 +145,7 @@ const initFlightRanges = (root) => {
       updateVisual();
       if (emit) input.dispatchEvent(new Event('input', { bubbles: true }));
     };
+    // Chuyển vị trí con trỏ trên thanh kéo thành giá trị trong miền bộ lọc.
     const valueFromPointer = (event) => {
       const bounds = track.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
@@ -142,6 +156,7 @@ const initFlightRanges = (root) => {
     let dragStartValue = 0;
     let dragStartLow = 0;
     let dragStartHigh = 0;
+    // Chọn đầu mút khoảng gần vị trí thao tác hoặc theo mục tiêu đang chọn.
     const chooseSide = (value) => Math.abs(value - Number(lower.value)) <= Math.abs(value - Number(upper.value)) ? 'min' : 'max';
     dual.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || lower.disabled) return;
@@ -178,14 +193,13 @@ const initFlightRanges = (root) => {
       lower.dispatchEvent(new Event('input', { bubbles: true }));
       upper.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    // Kết thúc thao tác kéo và phát yêu cầu cập nhật khi thích hợp.
     const releasePointer = (event) => {
       if (event.pointerId === pointerId) {
         activeSide = null;
         pointerId = null;
         delete group.dataset.rangeDragging;
-        // Trigger one refresh after the drag completes. Input events emitted
-        // during pointer movement are intentionally ignored by the search
-        // handler so the result cards are not replaced mid-drag.
+        // Chỉ cập nhật kết quả sau khi thả tay kéo để danh sách chuyến không bị thay giữa thao tác.
         lower.dispatchEvent(new Event('input', { bubbles: true }));
       }
     };
@@ -193,9 +207,7 @@ const initFlightRanges = (root) => {
     dual.addEventListener('pointercancel', releasePointer);
     for (const side of ['min', 'max']) {
       inputs[side].addEventListener('input', () => {
-        // Native input events (and browser automation) can change a bound
-        // directly, bypassing setValue(). Keep the interval valid before the
-        // search request serializes both values.
+        // Kiểm tra lại khoảng lọc khi giá trị nhập thay đổi trực tiếp trước khi gửi yêu cầu tìm kiếm.
         if (Number(lower.value) > Number(upper.value)) {
           if (side === 'min') upper.value = lower.value;
           else lower.value = upper.value;
@@ -231,6 +243,7 @@ document.querySelectorAll('[data-home-search]').forEach((form) => {
   const type = form.elements.namedItem('trip_type');
   const departure = form.elements.namedItem('date');
   const returning = form.elements.namedItem('return_date');
+  // Đồng bộ ngày về và loại hành trình trên form tìm chuyến.
   const sync = () => {
     const roundTrip = type?.value === 'ROUND_TRIP';
     const returnField = form.querySelector('[data-home-return]');
@@ -259,6 +272,7 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
   let timer;
   let previewButton;
 
+  // Đồng bộ loại hành trình và giới hạn ngày đi/về của form tìm chuyến.
   const syncTripDates = () => {
     const type = form.elements.namedItem('trip_type');
     const departure = form.elements.namedItem('date');
@@ -281,19 +295,23 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
   };
   syncTripDates();
 
+  // Hiển thị thông báo trạng thái/lỗi tìm chuyến trong vùng phản hồi.
   const message = (text, error = false) => {
     if (!feedback) return;
     feedback.hidden = !text;
     feedback.textContent = text;
     feedback.classList.toggle('is-error', error);
   };
+  // Cập nhật trạng thái đang tìm và thuộc tính hỗ trợ truy cập của kết quả.
   const setBusy = (busy) => {
     results?.setAttribute('aria-busy', String(busy));
     results?.querySelectorAll('[data-trip-choose], [data-flight-fare]').forEach((control) => { control.disabled = busy; });
   };
+  // Khóa/mở thao tác chọn chuyến trong lúc kết quả đang được cập nhật.
   const lockResultSelection = () => {
     results?.querySelectorAll('[data-trip-choose], [data-flight-fare]').forEach((control) => { control.disabled = true; });
   };
+  // Gửi yêu cầu tìm chuyến và chỉ hiển thị kết quả của lượt tìm mới nhất.
   const refresh = async (url, historyMode = 'replace') => {
     controller?.abort();
     const requestController = new AbortController();
@@ -331,12 +349,12 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
     } finally {
       if (controller === requestController) {
         setBusy(false);
-        // Keep stale cards visible for context, but prevent booking a result
-        // that was not confirmed by the failed refresh.
+        // Giữ kết quả cũ để tham khảo nhưng chặn đặt chỗ khi lượt cập nhật mới thất bại.
         if (failed) lockResultSelection();
       }
     }
   };
+  // Đánh dấu yêu cầu và khởi chạy cập nhật kết quả tìm chuyến.
   const search = () => {
     if (!form.checkValidity()) { setBusy(false); message('Vui lòng nhập bộ lọc hợp lệ trước khi tìm chuyến bay.', true); return; }
     const url = new URL(form.action, location.href);
@@ -351,8 +369,10 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
     url.search = new URLSearchParams(values).toString();
     refresh(url);
   };
+  // Trì hoãn yêu cầu tìm kiếm để tránh gửi liên tiếp khi người dùng đổi bộ lọc.
   const schedule = () => { clearTimeout(timer); setBusy(true); timer = setTimeout(search, 300); };
   form.addEventListener('submit', (event) => { event.preventDefault(); search(); });
+  // Xử lý thay đổi bộ lọc/ngày và đồng bộ yêu cầu tìm chuyến.
   const handleChange = (event) => {
     if (event.target.matches('[data-flight-sort]')) form.elements.namedItem('sort').value = event.target.value;
     if (event.target.matches('[data-airport-origin]')) syncAirportDestinations(form);
@@ -371,6 +391,7 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
     }
     if (event.target.form === form) schedule();
   };
+  // Xử lý nhập liệu bộ lọc và lên lịch cập nhật kết quả.
   const handleInput = (event) => {
     if (event.target.form === form && !event.target.matches('select, [type=checkbox]')
       && !event.target.closest('[data-flight-range][data-range-dragging]')) schedule();
@@ -396,6 +417,7 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
     }
   });
 
+  // Mở nội dung xem trước hành trình từ lựa chọn chuyến.
   const showPreview = async (choice) => {
     if (!preview) return;
     const content = preview.querySelector('[data-trip-preview-content]');
@@ -430,9 +452,7 @@ document.querySelectorAll('[data-flight-search]').forEach((form) => {
 
 document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', () => window.print()));
 
-// Passenger forms are grouped in native <details> panels. Saving a panel is
-// a local interaction; collapse it immediately so the next passenger is easy
-// to review without submitting the whole trip form.
+// Thu gọn phần thông tin hành khách vừa lưu để dễ xem người tiếp theo, chưa gửi toàn bộ biểu mẫu hành trình.
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-save-trip-person]');
   if (!button) return;
@@ -450,6 +470,7 @@ document.querySelectorAll('[data-camera-scan]').forEach((button) => button.addEv
   area.hidden = false;
   if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) { status.textContent = 'Camera chưa hỗ trợ quét QR trên trình duyệt này. Vui lòng dùng máy quét tại cổng.'; return; }
   let stream;
+  // Dừng luồng camera đang dùng cho thao tác quét QR.
   const stop = () => { stream?.getTracks().forEach((track) => track.stop()); video.srcObject = null; button.disabled = false; };
   try {
     button.disabled = true;
@@ -473,6 +494,7 @@ document.querySelectorAll('[data-camera-scan]').forEach((button) => button.addEv
 (() => {
   const body = document.body;
   const toggles = [...document.querySelectorAll('[data-sidebar-toggle]')];
+  // Mở/đóng sidebar và đồng bộ aria-expanded cùng khóa cuộn trên màn hình hẹp.
   const setSidebar = (open) => {
     body.classList.toggle('sidebar-open', open);
     toggles.forEach((toggle) => { if (toggle.hasAttribute('aria-expanded')) toggle.setAttribute('aria-expanded', String(open)); });
@@ -490,8 +512,7 @@ document.querySelectorAll('[data-camera-scan]').forEach((button) => button.addEv
     if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined || form.matches('[data-trip-choice], [data-flight-search]') || !form.checkValidity()) return;
     const submitter = event.submitter || form.querySelector('button[type=submit]');
     if (!submitter || submitter.disabled) return;
-    // Disabled buttons are excluded from the submitted form data. Preserve the
-    // clicked decision before locking the button (payment result, approval, etc.).
+    // Giữ lại quyết định vừa chọn trước khi khóa nút vì nút bị vô hiệu hóa không được gửi cùng biểu mẫu.
     form.querySelectorAll('[data-loading-submitter]').forEach((input) => input.remove());
     if (submitter.name) {
       const decision = document.createElement('input');
@@ -507,7 +528,7 @@ document.querySelectorAll('[data-camera-scan]').forEach((button) => button.addEv
   });
 })();
 
-// Keep one resource action open, including browsers without named-details support.
+// Chỉ mở một thao tác tài nguyên tại một thời điểm, kể cả khi trình duyệt chưa hỗ trợ nhóm details.
 document.querySelectorAll('[data-resource-action]').forEach((panel) => {
   panel.addEventListener('toggle', () => {
     if (panel.open) document.querySelectorAll('[data-resource-action]').forEach((other) => {

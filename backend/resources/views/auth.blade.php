@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu đăng nhập và đăng ký tài khoản.
+--}}@extends('layouts.app')
 @section('content')
 <div class="auth-panel card-surface"><div class="eyebrow">Airline Smart</div><h2>{{ ['login'=>'Chào mừng trở lại','register'=>'Tạo tài khoản hành khách','forgot'=>'Quên mật khẩu','reset'=>'Đặt lại mật khẩu'][$mode] }}</h2><p class="subtle">Quản lý hành trình của bạn ở mọi nơi.</p>
 <form method="post" action="{{ ['login'=>'/login','register'=>'/register','forgot'=>'/forgot-password','reset'=>'/reset-password'][$mode] }}">@csrf

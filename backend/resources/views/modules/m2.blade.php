@@ -1,4 +1,9 @@
-@extends('modules._shell')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị các đặt chỗ và hành trình gần nhất.
+--}}@extends('modules._shell')
 @section('module-body')
 <div class="module-grid module-grid-main">
     <section class="card-surface module-panel module-panel-wide"><div class="module-panel-heading"><div><span class="eyebrow">Đặt chỗ</span><h2>Booking và hành trình gần nhất</h2></div><a class="btn btn-sm btn-outline-primary" href="{{ auth()->user()->role === 'passenger' ? '/journeys' : '/workspace/customer' }}">Xem danh sách</a></div><div class="table-responsive"><table class="table align-middle module-table"><thead><tr><th>Mã booking</th><th>Chuyến</th><th>Hành khách</th><th>Trạng thái</th><th>Giá trị</th></tr></thead><tbody>@forelse($bookings as $booking)<tr><td><strong>{{ $booking->reference }}</strong></td><td>{{ $booking->flight?->number ?: '#'.$booking->flight_id }}<small class="d-block text-muted">{{ $booking->flight?->origin }} → {{ $booking->flight?->destination }}</small></td><td>Hành khách</td><td><span class="status-pill status-{{ strtolower($booking->status) }}">{{ $booking->status }}</span></td><td>{{ number_format((int) $booking->amount) }} ₫</td></tr>@empty<tr><td colspan="5" class="empty">Chưa có booking trong phạm vi hiển thị.</td></tr>@endforelse</tbody></table></div></section>

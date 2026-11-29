@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn hóa danh mục hạ tầng và thuộc tính theo loại.
+ */
 
 use App\Support\InfrastructureLegacyMap;
 use Illuminate\Database\Migrations\Migration;
@@ -8,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Chuẩn hóa danh mục hạ tầng và thuộc tính theo loại.
     public function up(): void
     {
         $schema = Schema::connection('ops');
@@ -23,7 +30,7 @@ return new class extends Migration
             $t->string('allocation_policy', 32)->nullable();
             $t->string('basis', 24);
         });
-        // Freeze the original migration; the later simplification migration removes retired metadata.
+        // Giữ nguyên bước chuyển đổi ban đầu; bước tinh gọn sau sẽ bỏ dữ liệu mô tả đã ngừng dùng.
         DB::connection('ops')->table('infrastructure_types')->insert(InfrastructureLegacyMap::archivedTypes());
         $schema->create('airport_infrastructure', function (Blueprint $t) {
             $t->id();
@@ -104,6 +111,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         $schema = Schema::connection('ops');

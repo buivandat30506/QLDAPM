@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị chi tiết mã đặt chỗ và các chặng hành trình.
+--}}@extends('layouts.app')
 @section('title', 'Mã đặt chỗ '.$reservation->reference.' · Airline Smart')
 @section('content')
 @php($ui=\App\Support\Ui::class)

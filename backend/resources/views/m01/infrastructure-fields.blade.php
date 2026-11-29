@@ -1,4 +1,9 @@
-@php($catalog = \App\Support\InfrastructureCatalog::class)
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị các trường nhập thông tin hạ tầng.
+--}}@php($catalog = \App\Support\InfrastructureCatalog::class)
 <input type="hidden" name="airport_code" value="{{ $airport->code }}"><input type="hidden" name="type_code" value="{{ $type['code'] }}">
 <div class="airport-form-grid">
     @if(!$record)<label>Mã hạ tầng<input class="form-control" name="code" maxlength="60" required placeholder="{{ $catalog::CODE_PREFIXES[$type['code']] ?? '' }}01" value="{{ old('code') }}"><small class="subtle">Mã nội bộ duy nhất tại sân bay.@if($type['code'] === 'RUNWAY') Hướng khai thác được khai báo riêng.@endif</small>@include('m01.infra-error',['field'=>'code'])</label>@else<input type="hidden" name="code" value="{{ $record->code }}">@endif

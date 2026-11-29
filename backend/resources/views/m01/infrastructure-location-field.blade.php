@@ -1,4 +1,9 @@
-@if(\App\Support\InfrastructureDisplay::parentTypes($type['code']) === [])
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị trường chọn vị trí hạ tầng.
+--}}@if(\App\Support\InfrastructureDisplay::parentTypes($type['code']) === [])
     <input type="hidden" name="parent_id" value="">
     <p class="subtle">Trực thuộc sân bay {{ $airport->code }}; loại này không cần công trình cha.</p>
 @else

@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thời gian thực tế và trạng thái khai thác chuyến.
+--}}@extends('m02.layout')
 @section('heading','Điều hành · '.$flight->number)
 @section('actions')<a href="/workspace/scheduling?flow=monitoring">← Theo dõi chuyến bay</a><a href="/workspace/planning/flights/{{ $flight->id }}">Hồ sơ lịch bay M02</a>@endsection
 @section('body')

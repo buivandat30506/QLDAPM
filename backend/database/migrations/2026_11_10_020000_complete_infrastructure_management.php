@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Bổ sung thông tin nhà ga, nguồn dữ liệu và liên kết hạ tầng.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,9 +13,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung thông tin nhà ga, nguồn dữ liệu và liên kết hạ tầng.
     public function up(): void
     {
-        // MySQL DDL is not transactional: permit resuming after an interrupted schema update.
+        // Cho phép tiếp tục cập nhật cấu trúc bị gián đoạn vì lệnh DDL của MySQL không được hoàn tác theo giao dịch.
         if (! Schema::connection('ops')->hasColumn('infrastructure_terminals', 'terminal_scope')) {
             Schema::connection('ops')->table('infrastructure_terminals', function (Blueprint $t) {
                 $t->string('terminal_scope', 24)->nullable();
@@ -28,6 +35,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         if (DB::connection('ops')->table('infrastructure_sources')->exists()

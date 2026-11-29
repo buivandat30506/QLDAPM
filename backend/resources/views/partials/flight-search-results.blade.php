@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị bộ lọc và danh sách chuyến phù hợp.
+--}}@php
     $ui = \App\Support\Ui::class;
     $airportsByCode = $airports->keyBy('code');
     $query = collect($filters)->except('page')->filter(fn($value)=>$value!==null && $value!=='' && $value!==[])->all();

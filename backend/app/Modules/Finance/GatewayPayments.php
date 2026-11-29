@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chuẩn bị giao dịch và xác thực callback VNPay/MoMo/chuyển khoản.
+ */
 
 namespace App\Modules\Finance;
 
@@ -12,11 +18,13 @@ use Illuminate\Support\Facades\Http;
 
 class GatewayPayments
 {
+    // Lấy kết nối dữ liệu tài chính.
     private function db()
     {
         return DB::connection('finance');
     }
 
+    // Chuẩn hóa tham số và tính chữ ký HMAC-SHA512 của VNPay.
     public static function vnpaySignature(array $data, string $secret): string
     {
         unset($data['vnp_SecureHash'],$data['vnp_SecureHashType']);
@@ -26,10 +34,10 @@ class GatewayPayments
         return hash_hmac('sha512', http_build_query($data, '', '&', PHP_QUERY_RFC1738), $secret);
     }
 
+    // Chuẩn bị giao dịch và liên kết thanh toán theo phương thức.
     public function prepare(string $event, array $p): void
     {
-        // Persist the identity before contacting a provider: its callback may arrive
-        // even when the create response is lost. Never roll this row back on timeout.
+        // Lưu định danh giao dịch trước khi gọi cổng thanh toán và giữ lại khi hết thời gian chờ vì kết quả vẫn có thể gửi về.
         $intent = $this->db()->transaction(function () use ($event, $p) {
             $db = $this->db();
             $db->table('checkout_intents')->insertOrIgnore(['id' => $p['intent_id'], 'booking_id' => $p['booking_id'], 'reference' => $p['reference'], 'method' => $p['method'], 'mode' => $p['mode'] ?? 'gateway', 'amount' => $p['amount'], 'ip_address' => $p['ip_address'], 'expires_at' => $p['expires_at'], 'reservation_id' => $p['reservation_id'] ?? null, 'items' => isset($p['items']) ? json_encode($p['items'], JSON_THROW_ON_ERROR) : null, 'created_at' => now(), 'updated_at' => now()]);
@@ -76,6 +84,7 @@ class GatewayPayments
         }, 3);
     }
 
+    // Kiểm tra endpoint cho phép và tạo URL thanh toán VNPay đã ký.
     private function vnpayUrl(object $i): string
     {
         $c = config('payments.vnpay');
@@ -88,6 +97,7 @@ class GatewayPayments
         return $c['url'].'?'.http_build_query($p, '', '&', PHP_QUERY_RFC1738);
     }
 
+    // Kiểm tra endpoint, ký yêu cầu MoMo và lấy URL thanh toán qua HTTP.
     private function momoUrl(object $i): string
     {
         $c = config('payments.momo');
@@ -109,6 +119,7 @@ class GatewayPayments
         return $response['payUrl'];
     }
 
+    // Xác thực/tiếp nhận thông báo kết quả thanh toán VNPay.
     public function vnpay(array $p): void
     {
         $c = config('payments.vnpay');
@@ -124,6 +135,7 @@ class GatewayPayments
         }
     }
 
+    // Kiểm tra các trường bắt buộc và tính HMAC-SHA256 cho thông báo MoMo.
     public static function momoSignature(array $p, string $access, string $secret): string
     {
         $keys = ['amount', 'extraData', 'message', 'orderId', 'orderInfo', 'orderType', 'partnerCode', 'payType', 'requestId', 'responseTime', 'resultCode', 'transId'];
@@ -136,6 +148,7 @@ class GatewayPayments
         return hash_hmac('sha256', $raw, $secret);
     }
 
+    // Xác thực/tiếp nhận thông báo kết quả thanh toán MoMo.
     public function momo(array $p): void
     {
         $c = config('payments.momo');
@@ -150,6 +163,7 @@ class GatewayPayments
         }
     }
 
+    // Chốt giao dịch thanh toán theo dữ liệu đã xác thực.
     private function settle(string $id, string $status, string $transaction, ?int $actor = null): void
     {
         abort_unless(strlen($transaction) >= 1 && strlen($transaction) <= 120, 422, 'Mã giao dịch không hợp lệ.');
@@ -177,6 +191,7 @@ class GatewayPayments
         }, 3);
     }
 
+    // Chiếu sự kiện khách đã chuyển khoản vào checkout_intents có chống xử lý lặp.
     public function reported(string $event, array $p): void
     {
         $this->db()->transaction(function () use ($event, $p) {
@@ -194,6 +209,7 @@ class GatewayPayments
         }, 3);
     }
 
+    // Cho tài chính độc lập xác nhận/từ chối chuyển khoản và chốt giao dịch.
     public function decideBank(User $u, string $id, bool $approve, ?string $reference): void
     {
         Access::role($u, 'finance');

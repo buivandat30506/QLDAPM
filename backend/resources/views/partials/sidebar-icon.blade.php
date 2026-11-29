@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 10/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu tượng của mục điều hướng.
+--}}@php
     $paths = [
         'dashboard' => 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
         'airport' => 'M3 21h18 M5 21V7l5-3v17 M10 9h7v12 M17 14h3v7 M7 8v2 M7 13v2',

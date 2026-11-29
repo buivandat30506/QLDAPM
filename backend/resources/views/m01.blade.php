@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 10/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị trang quản lý sân bay.
+--}}@php
     $airportTable = $tables[0] ?? ['title' => 'Sân bay', 'columns' => [], 'rows' => collect()];
     $routeTable = $tables[1] ?? ['title' => 'Đường bay', 'columns' => [], 'rows' => collect()];
     $resourceTable = $tables[2] ?? ['title' => 'Tài nguyên sân bay', 'columns' => [], 'rows' => collect()];

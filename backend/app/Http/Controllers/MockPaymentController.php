@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Hiển thị và xử lý thanh toán giả lập có điều kiện môi trường.
+ */
 
 namespace App\Http\Controllers;
 
@@ -10,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 class MockPaymentController extends Controller
 {
+    // Lấy yêu cầu thanh toán giả lập và kiểm tra điều kiện truy cập.
     private function intent(Request $r, string $id): object
     {
         abort_unless(app(CheckoutService::class)->mock(), 404);
@@ -20,6 +27,7 @@ class MockPaymentController extends Controller
         return $i;
     }
 
+    // Hiển thị trang thanh toán giả lập cho giao dịch.
     public function show(Request $r, string $id)
     {
         $intent = $this->intent($r, $id);
@@ -27,6 +35,7 @@ class MockPaymentController extends Controller
         return view('mock-payment', compact('intent'));
     }
 
+    // Ghi nhận lựa chọn chấp thuận hoặc từ chối thanh toán giả lập.
     public function pay(Request $r, string $id, GatewayPayments $gateway, OutboxRelay $relay)
     {
         $i = $this->intent($r, $id);
@@ -43,8 +52,7 @@ class MockPaymentController extends Controller
             $gateway->momo($p);
         }
         $relay->drain();
-        // PaymentResult is emitted while the finance queue is being drained;
-        // run a second pass so the booking and ticket are updated in this request.
+        // Xử lý tiếp sự kiện kết quả thanh toán để cập nhật đặt chỗ và vé ngay trong lượt này.
         $relay->drain();
 
         return redirect($i->reservation_id ? '/reservations/'.$i->reservation_id : '/journeys/'.$i->booking_id)->with('message', $success ? 'Thanh toán thành công.' : 'Thanh toán bị từ chối.');

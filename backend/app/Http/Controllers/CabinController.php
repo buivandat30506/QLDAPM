@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Hiển thị cấu hình khoang ghế và gửi đề nghị thay đổi.
+ */
 
 namespace App\Http\Controllers;
 
@@ -10,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 class CabinController extends Controller
 {
+    // Hiển thị sơ đồ khoang ghế của tàu bay.
     public function show(Request $r)
     {
         Access::role($r->user(), 'fleet_manager');
@@ -25,6 +32,7 @@ class CabinController extends Controller
         return view('fleet-cabin', ['planes' => $planes, 'plane' => $plane, 'seatRows' => $rows, 'presets' => SeatMap::presets(), 'preview' => isset($d['layout_preset'])]);
     }
 
+    // Gửi đề nghị thay đổi sơ đồ khoang ghế.
     public function propose(Request $r, MasterDataService $service)
     {
         Access::role($r->user(), 'fleet_manager');

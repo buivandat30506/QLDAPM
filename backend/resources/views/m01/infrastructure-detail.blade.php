@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị hồ sơ chi tiết hạ tầng.
+--}}@extends('layouts.app')
 @section('title', $record->code.' · Cơ sở hạ tầng · Airline Smart')
 @section('content')
 @php($catalog = \App\Support\InfrastructureCatalog::class)

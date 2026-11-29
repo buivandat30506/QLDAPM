@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Tổng hợp dữ liệu KPI, trạng thái và khối lượng khai thác theo người dùng.
+ */
 
 namespace App\Support;
 
@@ -9,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 class StaffDashboard
 {
+    // Tổng hợp KPI, khối lượng và dữ liệu dashboard theo phạm vi người dùng.
     public function data(User $u): array
     {
         $tiles = [];
@@ -103,7 +110,7 @@ class StaffDashboard
                 ->whereNotIn('status', ['DEPARTED', 'ARRIVED', 'CANCELLED'])
                 ->orderBy('departure')->orderBy('id')->limit(6)
                 ->get(['id', 'number', 'origin', 'destination', 'departure', 'gate', 'status']);
-            // Bucket planned departures in Vietnam time without database-specific timezone functions.
+            // Nhóm giờ khởi hành theo múi giờ Việt Nam, không phụ thuộc hàm múi giờ riêng của cơ sở dữ liệu.
             $departures = (clone $today)->pluck('departure');
             for ($hour = 0; $hour < 24; $hour += 4) {
                 $count = $departures->filter(function ($departure) use ($hour) {

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Đăng ký, đăng nhập/đăng xuất, khôi phục mật khẩu và chỉnh hồ sơ.
+ */
 
 namespace App\Http\Controllers;
 
@@ -17,11 +23,10 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AuthController extends Controller
 {
+    // Kiểm tra dữ liệu đăng ký, tạo tài khoản hành khách và phát hành xác minh email.
     public function register(Request $r)
     {
-        // Email addresses are identifiers throughout the system. Normalize before
-        // validation so a database with case-sensitive collation cannot create
-        // two accounts that authenticate as the same address.
+        // Chuẩn hóa email trước khi kiểm tra để tránh tạo hai tài khoản có cùng địa chỉ đăng nhập.
         $r->merge(['email' => strtolower(trim((string) $r->input('email')))]);
         $data = $r->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:190|unique:users',
             'password' => ['required', 'confirmed', PasswordRule::min(10)], 'consent' => 'accepted']);
@@ -39,6 +44,7 @@ class AuthController extends Controller
         return $r->expectsJson() ? response()->json($user, 201) : redirect('/email/verify');
     }
 
+    // Xác thực thông tin đăng nhập và khởi tạo lại phiên theo chính sách truy cập.
     public function login(Request $r)
     {
         $r->merge(['email' => strtolower(trim((string) $r->input('email')))]);
@@ -57,6 +63,7 @@ class AuthController extends Controller
         return $r->expectsJson() ? response()->json($r->user()) : self::authenticatedLanding($r);
     }
 
+    // Chọn trang đích sau đăng nhập, ưu tiên luồng đặt vé đang dở.
     public static function authenticatedLanding(Request $r): RedirectResponse
     {
         $intended = $r->session()->pull('url.intended', '');
@@ -69,7 +76,7 @@ class AuthController extends Controller
 
             return redirect($path.($query ? '?'.$query : ''));
         }
-        // Resume only an actual booking draft; an old protected-page visit must not replace home.
+        // Chỉ tiếp tục đơn đặt chỗ đang soạn, không dùng lượt truy cập cũ để thay trang chủ.
         if ($r->session()->has('trip_draft') && $path === '/trip/passengers') {
             $query = parse_url($intended, PHP_URL_QUERY);
 
@@ -79,6 +86,7 @@ class AuthController extends Controller
         return redirect('/home');
     }
 
+    // Kết thúc xác thực và hủy/tạo lại các dữ liệu phiên cần thiết.
     public function logout(Request $r)
     {
         Audit::record('auth.logout', (string) $r->user()->id, 'session', null, $r->user()->id);
@@ -89,6 +97,7 @@ class AuthController extends Controller
         return redirect('/');
     }
 
+    // Gửi hướng dẫn đặt lại mật khẩu mà không tiết lộ email có tồn tại hay không.
     public function forgot(Request $r)
     {
         $r->merge(['email' => strtolower(trim((string) $r->input('email')))]);
@@ -98,6 +107,7 @@ class AuthController extends Controller
         return back()->with('message', 'Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi.');
     }
 
+    // Xác thực token đặt lại mật khẩu và cập nhật mật khẩu theo kết quả broker.
     public function reset(Request $r)
     {
         $r->merge(['email' => strtolower(trim((string) $r->input('email')))]);
@@ -110,6 +120,7 @@ class AuthController extends Controller
         return $status === Password::PASSWORD_RESET ? redirect('/login')->with('message', 'Đã đặt lại mật khẩu.') : back()->withErrors(['email' => 'Liên kết không hợp lệ hoặc hết hạn.']);
     }
 
+    // Kiểm tra và cập nhật thông tin hồ sơ người dùng.
     public function profile(Request $r)
     {
         $d = $r->validate(['name' => 'required|string|max:100']);
@@ -119,6 +130,7 @@ class AuthController extends Controller
         return back()->with('message', 'Đã lưu hồ sơ.');
     }
 
+    // Kiểm tra mật khẩu hiện tại và lưu mật khẩu mới.
     public function password(Request $r)
     {
         $d = $r->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', PasswordRule::min(10)]]);

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Phụ thuộc Analytics – chưa đồng nhất POC AI của nhóm.
+ * Chức năng: Các điểm xử lý thiết bị/telemetry và dự báo luật mô phỏng.
+ */
 
 namespace App\Modules\Analytics;
 
@@ -11,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class AnalyticsService
 {
+    // Đăng ký thiết bị theo quyền và định danh trong dịch vụ analytics.
     public function device(User $u, array $data): object
     {
         Access::role($u, 'integration_admin');
@@ -27,6 +34,7 @@ class AnalyticsService
         });
     }
 
+    // Kiểm tra và tiếp nhận bản ghi cảm biến trong dịch vụ analytics.
     public function telemetry(User $u, array $data): object
     {
         Access::role($u, 'integration_admin');
@@ -56,6 +64,7 @@ class AnalyticsService
         }, 3);
     }
 
+    // Tính chỉ số rủi ro bằng luật mô phỏng hiện có; không phải mô hình đã huấn luyện.
     public function forecast(User $u, int $id): array
     {
         Access::role($u, 'analyst', 'operations', 'ops_manager');

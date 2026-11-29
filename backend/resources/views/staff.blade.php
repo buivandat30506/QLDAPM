@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị bàn làm việc của nhân viên theo vai trò.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Nhân viên sân bay · {{ auth()->user()->airport_code }}</div><h1>Kiểm soát lên tàu bay</h1>
 <div class="d-flex gap-2 mb-4 flex-wrap"><a class="btn btn-primary" href="/staff/passengers">Tra cứu / Làm thủ tục hành khách</a><a class="btn btn-outline-primary" href="/workspace/baggage">Xử lý hành lý</a></div>

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều phối cài dữ liệu mẫu và kiểm tra tính đầy đủ của bộ demo.
+ */
 
 namespace App\Console\Commands;
 
@@ -25,6 +31,7 @@ class InstallDemo extends Command
 
     protected $description = 'Install the complete portable local demo on an empty database; preserve existing installations';
 
+    // Cài dữ liệu mẫu và kiểm tra các thành phần cần cho trình diễn.
     public function handle(): int
     {
         if (! app()->environment('local', 'testing')) {
@@ -146,6 +153,7 @@ class InstallDemo extends Command
         }
     }
 
+    // Chuẩn bị kế hoạch bay và các dữ liệu liên quan cho trình diễn.
     private function planning(User $actor): void
     {
         $db = DB::connection('ops');
@@ -160,6 +168,7 @@ class InstallDemo extends Command
         $service->generate($actor, $plan->id, $plan->from_date, Carbon::parse($plan->from_date)->addDay()->toDateString(), $plan->version);
     }
 
+    // Kiểm tra bộ dữ liệu mẫu đã được tạo đầy đủ.
     private function verifyDataset(): array
     {
         $db = DB::connection('ops');

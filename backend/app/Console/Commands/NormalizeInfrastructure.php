@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra và chuẩn hóa ánh xạ hạ tầng cũ sang danh mục dùng chung.
+ */
 
 namespace App\Console\Commands;
 
@@ -11,6 +17,7 @@ class NormalizeInfrastructure extends Command
 
     protected $description = 'Inspect legacy infrastructure mappings; never infer parents or merge ambiguous identities';
 
+    // Kiểm tra và chuẩn hóa ánh xạ hạ tầng cũ sang danh mục dùng chung.
     public function handle(InfrastructureNormalizer $normalizer): int
     {
         if (! app()->environment(['local', 'testing'])) {

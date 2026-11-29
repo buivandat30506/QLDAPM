@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Gửi và phê duyệt thay đổi danh mục với kiểm tra người duyệt/trạng thái.
+ */
 
 namespace App\Modules\Operations;
 
@@ -20,6 +26,7 @@ class MasterDataService
         'crew_members' => ['crew_scheduler', ['qualification' => 'required|string|max:80', 'license_expires' => 'required|date|after:today', 'available' => 'required|boolean']],
     ];
 
+    // Tra bản ghi danh mục, tùy chọn khóa để phê duyệt thay đổi nhất quán.
     private function record($db, string $entity, string $id, bool $lock = false)
     {
         $q = $db->table($entity)->where($entity === 'airports' ? 'code' : 'id', $id);
@@ -27,6 +34,7 @@ class MasterDataService
         return ($lock ? $q->lockForUpdate() : $q)->first() ?? abort(404);
     }
 
+    // Lập đề nghị thay đổi bản ghi danh mục.
     public function propose(User $u, array $data): object
     {
         $base = Validator::make($data, ['entity' => 'required|in:'.implode(',', array_keys(self::RULES)), 'record_id' => 'required|string|max:30', 'reason' => 'required|string|min:5|max:255', 'changes' => 'required|array'])->validate();
@@ -61,6 +69,7 @@ class MasterDataService
         });
     }
 
+    // Duyệt và áp dụng thay đổi danh mục bằng tài khoản độc lập.
     public function approve(User $u, int $id): object
     {
         $db = DB::connection('ops');
@@ -79,14 +88,12 @@ class MasterDataService
             $before = (array) json_decode($change->before_data);
             $d = json_decode($change->after_data, true);
             if ($base->entity === 'airport_resources') unset($actual['infrastructure_id'], $before['infrastructure_id']);
-            // Operational observations are independent of versioned identity data.
-            // Also preserve approval of proposals captured before these nullable columns existed.
+            // Tách ghi nhận vận hành khỏi phiên bản định danh và vẫn cho duyệt đề nghị cũ chưa có các cột cho phép rỗng.
             if ($base->entity === 'airports') {
                 foreach (['operational_status', 'operational_status_note', 'operational_status_updated_by', 'operational_status_updated_at', 'operational_status_source', 'operational_status_simulation_key', 'operational_status_simulation_fingerprint'] as $column) {
                     unset($actual[$column], $before[$column]);
                 }
-                // A recorded reference-data import may fill formerly blank identifiers
-                // without invalidating an unrelated pending name/city/timezone proposal.
+                // Cho phép đợt nhập tham chiếu bổ sung mã còn trống mà không làm mất hiệu lực đề nghị sửa tên, thành phố hoặc múi giờ.
                 $import = $db->table('audit_logs')->where('action', 'airport.identifiers.imported')->where('object_id', $base->record_id)->latest('id')->first();
                 if ($import) {
                     $importBefore = json_decode($import->before_state, true);
@@ -125,6 +132,7 @@ class MasterDataService
         }, 3);
     }
 
+    // Duyệt đề nghị danh mục được tạo từ luồng nhập tệp.
     private function approveImported(User $u, int $id, object $base): object
     {
         abort_unless($base->entity === 'airports', 409);

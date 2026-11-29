@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Kiểm kê, xuất phương án và áp dụng lưu trữ telemetry theo scope.
+ */
 
 namespace App\Console\Commands;
 
@@ -11,6 +17,7 @@ class ScopeDataCommand extends Command
 
     protected $description = 'Inventory/hash all three nodes, dry-run or prune exact reviewed telemetry IDs';
 
+    // Kiểm kê, xuất phương án và áp dụng lưu trữ telemetry theo scope.
     public function handle(): int
     {
         $mode = $this->argument('mode');

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuẩn bị fixture hạ tầng cho sân bay theo yêu cầu CLI.
+ */
 
 namespace App\Console\Commands;
 
@@ -12,6 +18,7 @@ class PopulateInfrastructure extends Command
     protected $signature = 'airline:infrastructure-fixtures {--airport=BMV : Sân bay đã tồn tại} {--all : Lấy toàn bộ sân bay trong DB, chỉ thêm loại còn thiếu} {--missing-only : Chỉ bổ sung loại còn thiếu tại một sân bay} {--actor= : ID quản trị dữ liệu khi ghi hoặc dọn} {--apply : Ghi dữ liệu; mặc định chỉ kiểm tra} {--clear : Kiểm tra hoặc dọn riêng bộ thử nghiệm}';
     protected $description = 'Tạo hoặc dọn kịch bản đủ 10 loại hạ tầng, chỉ trong database local/test đã bật riêng';
 
+    // Tạo bộ hạ tầng mẫu cho sân bay được yêu cầu.
     public function handle(InfrastructureFixtures $fixtures): int
     {
         $actor = $this->option('actor') ? User::findOrFail($this->option('actor')) : null;

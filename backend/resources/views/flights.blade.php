@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị giao diện tìm kiếm và lựa chọn chuyến bay.
+--}}@extends('layouts.app')
 @section('title', 'Đặt chuyến đi · Airline Smart')
 @section('content')
 <div class="flight-search-page">

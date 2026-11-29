@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Khởi tạo cấu trúc dữ liệu nền cho khai thác, đặt chỗ và thanh toán.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Khởi tạo cấu trúc dữ liệu nền cho khai thác, đặt chỗ và thanh toán.
     public function up(): void
     {
         Schema::connection('ops')->create('airports', function (Blueprint $t) {
@@ -116,6 +123,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         foreach (['mysql', 'finance'] as $node) {

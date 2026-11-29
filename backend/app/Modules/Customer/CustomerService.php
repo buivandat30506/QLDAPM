@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tạo và xử lý yêu cầu hỗ trợ khách hàng theo quyền.
+ */
 
 namespace App\Modules\Customer;
 
@@ -11,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CustomerService
 {
+    // Tạo yêu cầu hỗ trợ mới cho hành khách.
     public function create(User $u, array $data): object
     {
         Access::role($u, 'passenger');
@@ -28,6 +35,7 @@ class CustomerService
         });
     }
 
+    // Ghi phản hồi của nhân viên hỗ trợ, cập nhật trạng thái hồ sơ và thông báo khách hàng.
     public function respond(User $u, int $id, array $data): object
     {
         Access::role($u, 'customer_service');
@@ -46,6 +54,7 @@ class CustomerService
         });
     }
 
+    // Tra hội thoại hoặc trả màn hình giới hạn khi luồng chưa mở.
     public function conversation(User $u, int $id): object
     {
         $case = DB::table('support_cases')->find($id) ?? abort(404);
@@ -60,6 +69,7 @@ class CustomerService
         return $case;
     }
 
+    // Ghi nội dung khách hàng bổ sung vào hồ sơ hỗ trợ chưa đóng.
     public function followup(User $u, int $id, string $message): object
     {
         Access::role($u, 'passenger');

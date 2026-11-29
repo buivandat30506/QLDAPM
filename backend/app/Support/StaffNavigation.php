@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Tổ chức menu và xác định mục/luồng điều hướng đang hoạt động.
+ */
 
 namespace App\Support;
 
@@ -9,6 +15,7 @@ use Illuminate\Http\Request;
 
 final class StaffNavigation
 {
+    // Tạo các nhóm menu theo vai trò được phép.
     public static function groups(User $user): array
     {
         $sections = WorkspaceController::sections();
@@ -138,7 +145,7 @@ final class StaffNavigation
             ]],
         ];
 
-        // Match the same role checks used by the destination pages.
+        // Kiểm tra vai trò giống với trang đích của liên kết.
         foreach ($groups as &$group) {
             $visible = [];
             foreach ($group['items'] as $entry) {
@@ -162,6 +169,7 @@ final class StaffNavigation
         return array_values(array_filter($groups, fn ($group) => $group['items']));
     }
 
+    // Kiểm tra mục điều hướng có khớp trang đang mở.
     public static function isActive(array $entry, Request $request): bool
     {
         if (! empty($entry['aliases']) && $request->is(...$entry['aliases'])) {
@@ -178,6 +186,7 @@ final class StaffNavigation
             || (! $request->has('flow') && ! empty($entry['defaultFlow']));
     }
 
+    // Giữ các tham số điều hướng phù hợp màn hình nhân viên.
     public static function context(User $user, Request $request): array
     {
         foreach (self::groups($user) as $group) {

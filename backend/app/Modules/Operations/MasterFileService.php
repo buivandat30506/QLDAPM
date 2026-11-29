@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Nhập sân bay từ CSV và xuất danh mục theo quyền.
+ */
 
 namespace App\Modules\Operations;
 
@@ -10,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 
 class MasterFileService
 {
+    // Đọc CSV sân bay và tạo đề nghị danh mục theo quyền/giới hạn số dòng.
     public function importAirports(User $u, string $path): int
     {
         Access::role($u, 'data_admin');
@@ -43,6 +50,7 @@ class MasterFileService
         }
     }
 
+    // Xuất danh mục khi được phép hoặc trả màn hình giới hạn theo scope.
     public function export(User $u, string $entity)
     {
         abort_unless(isset(MasterDataService::RULES[$entity]), 404);

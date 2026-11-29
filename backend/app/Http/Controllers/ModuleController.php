@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều hướng module và áp dụng trạng thái không khả dụng theo scope.
+ */
 
 namespace App\Http\Controllers;
 
@@ -15,6 +21,7 @@ class ModuleController extends Controller
         'm3' => ['admin', 'analyst', 'data_admin', 'operations', 'ops_manager', 'maintenance', 'integration_admin'],
     ];
 
+    // Trả dữ liệu rỗng hoặc màn hình không khả dụng của module ngoài scope.
     public function index(Request $request, string $module)
     {
         Access::role($request->user(), ...(self::ROLES[$module] ?? abort(404)));
@@ -23,6 +30,7 @@ class ModuleController extends Controller
         return $request->expectsJson() ? response()->json(['title' => $title, 'data' => [], 'status' => 'unavailable']) : view('scope-empty', compact('title'));
     }
 
+    // Thực hiện thao tác nghiệp vụ và trả kết quả cho yêu cầu.
     public function action(Request $request, string $module, string $action)
     {
         Access::role($request->user(), ...(self::ROLES[$module] ?? abort(404)));

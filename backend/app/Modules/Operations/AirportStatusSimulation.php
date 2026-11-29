@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Sinh trạng thái sân bay/hạ tầng mô phỏng trong môi trường cho phép.
+ */
 
 namespace App\Modules\Operations;
 
@@ -15,12 +21,14 @@ class AirportStatusSimulation
 
     public const FIELDS = ['operational_status', 'operational_status_note', 'operational_status_updated_by', 'operational_status_updated_at', 'operational_status_source', 'operational_status_simulation_key'];
 
+    // Chặn mô phỏng trạng thái sân bay ngoài môi trường cho phép.
     public function guard(): void
     {
         abort_unless(app()->environment(['local', 'testing']), 403, 'Dữ liệu mô phỏng chỉ được chạy trong local/testing.');
         abort_unless(in_array(config('database.connections.ops.host'), ['db1', 'localhost', '127.0.0.1', '::1'], true), 403, 'Chỉ cho phép node cơ sở dữ liệu cục bộ.');
     }
 
+    // Tạo mã đối chiếu dữ liệu trạng thái sân bay mô phỏng.
     public static function fingerprint(object|array $row): string
     {
         $row = (array) $row;
@@ -28,6 +36,7 @@ class AirportStatusSimulation
         return hash('sha256', json_encode(array_map(fn ($field) => $row[$field] ?? null, self::FIELDS), JSON_THROW_ON_ERROR));
     }
 
+    // Lấy các đối tượng sân bay/hạ tầng đủ điều kiện tham gia mô phỏng trạng thái.
     public function targets(int $total): array
     {
         $weights = ['NORMAL' => 15, 'HIGH' => 4, 'OVERLOAD' => 2, 'MAINTENANCE' => 1];
@@ -55,6 +64,7 @@ class AirportStatusSimulation
         return $counts;
     }
 
+    // Kiểm tra đối tượng có thuộc bộ trạng thái do mô phỏng này quản lý.
     private function managed(object $row): bool
     {
         return ($row->operational_status_source ?? null) === 'SIMULATION'
@@ -62,6 +72,7 @@ class AirportStatusSimulation
             && hash_equals($row->operational_status_simulation_fingerprint ?? '', self::fingerprint($row));
     }
 
+    // Kiểm tra đối tượng mô phỏng chưa bị người dùng thay đổi ngoài manifest.
     private function untouched(object $row): bool
     {
         foreach (array_merge(self::FIELDS, ['operational_status_simulation_fingerprint']) as $field) {
@@ -73,6 +84,7 @@ class AirportStatusSimulation
         return true;
     }
 
+    // Lập phương án mô phỏng trạng thái sân bay.
     private function plan($rows, bool $rebalance, ?string $randomSeed = null): array
     {
         $eligible = $rows->filter(fn ($r) => $this->untouched($r) || ($rebalance && $this->managed($r)));
@@ -127,6 +139,7 @@ class AirportStatusSimulation
         return $plan;
     }
 
+    // Kiểm tra hoặc áp dụng phương án mô phỏng trạng thái sân bay.
     public function run(bool $apply, bool $clear = false, bool $rebalance = false, ?string $randomSeed = null): array
     {
         $this->guard();

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Điều phối nghiệp vụ sân bay, đường bay, lịch/chuyến, tài nguyên và gián đoạn.
+ */
 
 namespace App\Modules\Operations;
 
@@ -15,16 +21,19 @@ use Illuminate\Support\Facades\Validator;
 
 class OperationsService
 {
+    // Lấy kết nối dữ liệu khai thác.
     private function db()
     {
         return DB::connection('ops');
     }
 
+    // Lấy dữ liệu chuyến bay để xử lý nghiệp vụ khai thác.
     public function flight(int $id): object
     {
         return $this->db()->table('flights')->find($id) ?? abort(404);
     }
 
+    // Điều phối thao tác nghiệp vụ khai thác trong giao dịch.
     public function execute(User $u, string $action, array $input): object
     {
         [$roles,$rules] = match ($action) {
@@ -63,11 +72,13 @@ class OperationsService
         return $this->db()->transaction(fn () => $this->$action($u, $d), 3);
     }
 
+    // Ghi nhận thay đổi nghiệp vụ bằng cơ chế nhật ký dùng chung.
     private function audit(User $u, string $action, string|int $id, ?string $before, ?string $after): void
     {
         Audit::record($action, (string) $id, $before, $after, $u->id, 'ops');
     }
 
+    // Lấy và khóa chuyến bay cùng dữ liệu cần kiểm tra trước thay đổi.
     private function lockedFlight(User $u, int $id): object
     {
         $f = $this->db()->table('flights')->where('id', $id)->lockForUpdate()->first() ?? abort(404);
@@ -76,6 +87,7 @@ class OperationsService
         return $f;
     }
 
+    // Kiểm tra và tạo sân bay trong danh mục khai thác.
     private function airport(User $u, array $d): object
     {
         abort_if($this->db()->table('airports')->where('code', $d['code'])->exists(), 409, 'Mã sân bay đã tồn tại.');
@@ -89,6 +101,7 @@ class OperationsService
         return (object) $d;
     }
 
+    // Tạo đường bay với kiểm tra dữ liệu và phạm vi được giao.
     private function route(User $u, array $d): object
     {
         foreach (['origin', 'destination'] as $key) {
@@ -101,6 +114,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Tạo tài nguyên khai thác thuộc sân bay được phân công.
     private function resource(User $u, array $d): object
     {
         abort_unless($this->db()->table('airports')->where('code', $d['airport_code'])->exists(), 422, 'Sân bay không tồn tại.');
@@ -112,6 +126,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Tạo hồ sơ tàu bay theo thông tin/sức chứa được kiểm tra.
     private function aircraft(User $u, array $d): object
     {
         $layout = SeatMap::preset($d['layout_preset'] ?? 'LEGACY', $d['type'], $d['capacity']);
@@ -124,6 +139,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Tạo hồ sơ thành viên tổ bay.
     private function crew(User $u, array $d): object
     {
         abort_if($this->db()->table('crew_members')->where('code', $d['code'])->exists(), 409, 'Mã nhân sự đã tồn tại.');
@@ -133,6 +149,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Tạo chuyến bay từ đường bay, tàu và thời gian hợp lệ.
     private function schedule(User $u, array $d): object
     {
         $route = $this->db()->table('routes')->find($d['route_id']) ?? abort(422, 'Đường bay không tồn tại.');
@@ -153,6 +170,7 @@ class OperationsService
         return $this->flight($id);
     }
 
+    // Sinh các chuyến theo lịch lặp và các ngày hoạt động.
     private function season(User $u, array $d): object
     {
         $route = $this->db()->table('routes')->find($d['route_id']) ?? abort(404);
@@ -175,6 +193,7 @@ class OperationsService
         return (object) ['flight_ids' => $ids, 'status' => 'DRAFT'];
     }
 
+    // Gửi một đợt chuyến sang bước duyệt theo cùng quy tắc từng chuyến.
     private function submit_batch(User $u, array $d): object
     {
         $ids = array_unique(array_map('intval', explode(',', $d['flight_ids'])));
@@ -186,6 +205,7 @@ class OperationsService
         return (object) ['flight_ids' => $ids, 'status' => 'PENDING'];
     }
 
+    // Duyệt/công bố từng chuyến của đợt và tổng hợp kết quả.
     private function publish_batch(User $u, array $d): object
     {
         $ids = array_unique(array_map('intval', explode(',', $d['flight_ids'])));
@@ -210,6 +230,7 @@ class OperationsService
         return (object) ['flight_ids' => $ids, 'status' => 'SCHEDULED'];
     }
 
+    // Phân công tổ bay sau khi kiểm tra năng lực và xung đột thời gian.
     private function assign_crew(User $u, array $d): object
     {
         $f = $this->lockedFlight($u, $d['flight_id']);
@@ -222,6 +243,7 @@ class OperationsService
         return $f;
     }
 
+    // Kiểm tra tổ bay đủ điều kiện và thời gian phân công không xung đột.
     public function checkCrew(object $crew, object $f): void
     {
         $plane = $this->db()->table('aircraft')->find($f->aircraft_id);
@@ -233,6 +255,7 @@ class OperationsService
         abort_if($conflict, 409, 'Xung đột tổ bay hoặc chưa đủ 12 giờ nghỉ.');
     }
 
+    // Gửi chuyến bay sang trạng thái chờ duyệt.
     private function submit(User $u, array $d): object
     {
         $base=$this->flight($d['flight_id']);
@@ -247,9 +270,10 @@ class OperationsService
         return $this->flight($f->id);
     }
 
+    // Duyệt/công bố chuyến và chuẩn bị các phụ thuộc khai thác/bán chỗ.
     private function publish(User $u, array $d): object
     {
-        // Aircraft is the serialization point shared by schedule approval and maintenance.
+        // Dùng khóa tàu bay để xử lý tuần tự việc duyệt lịch và bảo dưỡng.
         $base = $this->flight($d['flight_id']);
         $this->db()->table('airports')->where('code', $base->origin)->lockForUpdate()->first();
         $plane = $this->db()->table('aircraft')->where('id', $base->aircraft_id)->lockForUpdate()->first();
@@ -285,6 +309,7 @@ class OperationsService
         return $this->flight($f->id);
     }
 
+    // Ghi dấu vết/sự kiện sau thay đổi chuyến khai thác.
     private function changed(int $id, ?int $capacity = null): void
     {
         $f = $this->flight($id);
@@ -292,6 +317,7 @@ class OperationsService
         Events::emit('ops', 'FlightChanged', ['flight_id' => $id, 'status' => $f->status, 'version' => $f->version, 'capacity' => $capacity ?? $plane->capacity, 'seat_layout' => $plane->seat_layout ?? null, 'price' => $f->sale_price, 'number' => $f->number, 'origin' => $f->origin, 'departure' => $f->departure]);
     }
 
+    // Chuyển trạng thái chuyến theo trình tự và điều kiện khai thác.
     private function flight_state(User $u, array $d): object
     {
         $base = $this->flight($d['flight_id']);
@@ -331,6 +357,7 @@ class OperationsService
         return $this->flight($f->id);
     }
 
+    // Tạo lệnh công việc bảo dưỡng và các liên kết liên quan.
     private function work_order(User $u, array $d): object
     {
         $plane = $this->db()->table('aircraft')->where('id', $d['aircraft_id'])->lockForUpdate()->first() ?? abort(404);
@@ -343,6 +370,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Ghi nhận hoàn thành công việc bảo dưỡng theo quyền/trạng thái.
     private function complete_work(User $u, array $d): object
     {
         $w = $this->db()->table('work_orders')->where('id', $d['work_order_id'])->lockForUpdate()->first() ?? abort(404);
@@ -353,6 +381,7 @@ class OperationsService
         return (object) ['id' => $w->id];
     }
 
+    // Xác nhận giải phóng công việc bảo dưỡng và trạng thái tàu bay.
     private function release_work(User $u, array $d): object
     {
         $base = $this->db()->table('work_orders')->find($d['work_order_id']) ?? abort(404);
@@ -368,6 +397,7 @@ class OperationsService
         return (object) ['id' => $w->id];
     }
 
+    // Phân bổ tài nguyên/hạ tầng cho chuyến sau kiểm tra xung đột.
     private function allocate(User $u, array $d): object
     {
         $base = $this->flight($d['flight_id']);
@@ -389,6 +419,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Gỡ phân bổ tài nguyên và cập nhật các tham chiếu liên quan.
     private function unallocate(User $u, array $d): object
     {
         $allocation = $this->db()->table('resource_allocations')->find($d['allocation_id']) ?? abort(404);
@@ -407,6 +438,7 @@ class OperationsService
         return (object) ['id' => $allocation->id];
     }
 
+    // Tạo nhiệm vụ dịch vụ mặt đất gắn với chuyến.
     private function ground_task(User $u, array $d): object
     {
         $f = $this->lockedFlight($u, $d['flight_id']);
@@ -419,6 +451,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Chuyển trạng thái nhiệm vụ mặt đất theo trình tự hợp lệ.
     private function ground_state(User $u, array $d): object
     {
         $task = $this->db()->table('ground_tasks')->where('id', $d['task_id'])->lockForUpdate()->first() ?? abort(404);
@@ -434,6 +467,7 @@ class OperationsService
         return (object) ['id' => $task->id];
     }
 
+    // Lập phương án xử lý gián đoạn theo loại sự cố.
     private function disruption(User $u, array $d): object
     {
         $f = $this->lockedFlight($u, $d['flight_id']);
@@ -447,6 +481,7 @@ class OperationsService
         return (object) ['id' => $id];
     }
 
+    // Duyệt và áp dụng phương án gián đoạn tới chuyến liên quan.
     private function approve_disruption(User $u, array $d): object
     {
         $plan = $this->db()->table('disruptions')->find($d['disruption_id']) ?? abort(404);

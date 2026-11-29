@@ -1,4 +1,9 @@
-<section class="airport-card" id="airport-history">
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị lịch sử dữ liệu sân bay.
+--}}<section class="airport-card" id="airport-history">
     <div class="airport-card-heading"><h2>Lịch sử dữ liệu</h2><small class="subtle">{{ $history->total() }} cập nhật</small></div>
     @forelse($history as $entry)
         @include('m01.airport-history-entry',['entry'=>$entry])

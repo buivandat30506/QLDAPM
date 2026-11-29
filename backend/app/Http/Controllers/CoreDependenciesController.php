@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Tra cứu tổ bay/nhiệm vụ mặt đất là phụ thuộc của luồng khai thác.
+ */
 
 namespace App\Http\Controllers;
 
@@ -8,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CoreDependenciesController extends Controller
 {
+    // Hiển thị tổ bay và lịch phân công theo phạm vi.
     public function crew(Request $r)
     {
         Access::role($r->user(), 'crew_scheduler');
@@ -20,6 +27,7 @@ final class CoreDependenciesController extends Controller
         return view('core-dependencies', compact('flights', 'crew', 'assignments') + ['mode' => 'crew', 'title' => 'Phân công tổ bay cho lịch chuyến']);
     }
 
+    // Chuẩn bị nhiệm vụ mặt đất cho màn hình phụ thuộc khai thác.
     public function ground(Request $r)
     {
         Access::role($r->user(), 'ground_agent');

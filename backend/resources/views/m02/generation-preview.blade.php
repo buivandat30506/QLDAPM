@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị các chuyến dự kiến phát sinh từ kế hoạch.
+--}}@extends('m02.layout')
 @section('heading','Xem trước đợt phát sinh')
 @section('actions')<a href="/workspace/planning/plans/{{ $plan->id }}">← {{ $plan->code }}</a>@endsection
 @section('body')

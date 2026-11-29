@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Mã hóa lựa chọn hành trình và tổng hợp báo giá theo chuyến/hạng vé.
+ */
 
 namespace App\Modules\Booking;
 
@@ -10,11 +16,13 @@ use Illuminate\Support\Facades\Validator;
 
 class TripSelection
 {
+    // Mã hóa dữ liệu lựa chọn chuyến để chuyển qua các bước đặt chỗ.
     public function encode(array $data): string
     {
         return Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR));
     }
 
+    // Giải mã và kiểm tra dữ liệu lựa chọn chuyến.
     public function decode(string $token): array
     {
         try {
@@ -36,6 +44,7 @@ class TripSelection
         return $data;
     }
 
+    // Tra chuyến/hạng vé, kiểm tra số chỗ và tính tổng báo giá các lượt của hành trình.
     public function quote(array $data, bool $complete = true): array
     {
         $all = array_merge($data['outbound'], $data['inbound']);

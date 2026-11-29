@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị giao dịch và thông tin đối soát.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Bộ phận tài chính</div><h1>Giao dịch & đối soát</h1>
 <div class="kpi-grid">@foreach($kpis as $label=>$value)<section class="card-surface"><span class="subtle">{{ $label }}</span><div class="kpi-value">{{ $value }}</div></section>@endforeach</div>

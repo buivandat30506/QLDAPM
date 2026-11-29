@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Chuyển yêu cầu phân bổ hạ tầng sang luồng nghiệp vụ khai thác.
+ */
 
 namespace App\Http\Controllers;
 
@@ -9,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 class InfrastructureScheduleController extends Controller
 {
+    // Lưu phân bổ hạ tầng cho chuyến bay.
     public function store(Request $request)
     {
         Access::role($request->user(), 'operations');

@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị tóm tắt một chiều hành trình trước khi đặt chỗ.
+--}}@php
     $start=$direction[0]->flight;
     $end=$direction[count($direction)-1]->flight;
     $minutes=(int)\Carbon\Carbon::parse($start->departure)->diffInMinutes(\Carbon\Carbon::parse($end->arrival));

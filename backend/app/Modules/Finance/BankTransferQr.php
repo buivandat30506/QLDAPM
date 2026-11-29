@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Mã hóa payload chuyển khoản và tạo QR khi cấu hình cho phép.
+ */
 
 namespace App\Modules\Finance;
 
@@ -10,7 +16,8 @@ use InvalidArgumentException;
 
 class BankTransferQr
 {
-    // NAPAS account transfer (QRIBFTTA). Values are encoded as EMV TLV bytes.
+    // Mã chuyển khoản NAPAS QRIBFTTA dùng định dạng byte EMV TLV.
+    // Kiểm tra BIN/tài khoản/số tiền/nội dung và mã hóa payload QR chuyển khoản.
     public function payload(string $bin, string $account, int $amount, string $content): string
     {
         if (! preg_match('/^\d{6}$/D', $bin) || ! preg_match('/^\d{6,19}$/D', $account)
@@ -23,7 +30,7 @@ class BankTransferQr
             .$this->field('53', '704').$this->field('54', (string) $amount).$this->field('58', 'VN')
             .$this->field('62', $this->field('08', $content)).'6304';
 
-        // CRC16-CCITT-FALSE, including the CRC tag and its length.
+        // Tính CRC16-CCITT-FALSE cho cả thẻ CRC và độ dài của thẻ.
         $crc = 0xFFFF;
         foreach (str_split($payload) as $byte) {
             $crc ^= ord($byte) << 8;
@@ -35,6 +42,7 @@ class BankTransferQr
         return $payload.strtoupper(str_pad(dechex($crc), 4, '0', STR_PAD_LEFT));
     }
 
+    // Tạo QR SVG khi cấu hình/môi trường cho phép.
     public function svg(array $bank, int $amount, string $mode): ?string
     {
         if ($mode !== 'live' || empty($bank['bin'])) {
@@ -49,6 +57,7 @@ class BankTransferQr
         return (new Writer(new ImageRenderer(new RendererStyle(280), new SvgImageBackEnd)))->writeString($payload);
     }
 
+    // Mã hóa trường QR theo mã, độ dài và giá trị.
     private function field(string $id, string $value): string
     {
         return $id.str_pad((string) strlen($value), 2, '0', STR_PAD_LEFT).$value;

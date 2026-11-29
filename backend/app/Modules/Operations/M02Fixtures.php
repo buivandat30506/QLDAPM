@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Sinh bộ kế hoạch/chuyến trình diễn có manifest, báo cáo và lưu trữ an toàn.
+ */
 
 namespace App\Modules\Operations;
 
@@ -23,6 +29,7 @@ final class M02Fixtures
 
     private string $prefix;
 
+    // Chặn kịch bản trình diễn lịch bay ngoài môi trường cho phép.
     public function guard(): void
     {
         abort_unless(app()->environment(['local', 'testing']) && config('m02.local_fixtures_enabled'), 403, 'Cần local/test và AIRLINE_M02_FIXTURES=true cho lệnh chuẩn bị M02.');
@@ -33,6 +40,7 @@ final class M02Fixtures
         abort_unless(config('payments.mode') === 'mock' && config('payments.bank.mode') === 'mock' && in_array(config('mail.mailers.smtp.host'), ['mailpit', '127.0.0.1', 'localhost'], true), 403, 'Cần thanh toán mock và Mailpit cục bộ.');
     }
 
+    // Tạo dữ liệu mẫu theo từng bước để có thể tiếp tục mà không tạo trùng.
     private function step(string $name, callable $action): mixed
     {
         return DB::connection('ops')->transaction(function () use ($name, $action) {
@@ -49,16 +57,19 @@ final class M02Fixtures
         }, 3);
     }
 
+    // Chuẩn hóa ngày sử dụng trong kịch bản trình diễn lịch bay.
     private function date(int $days, int $hour = 8): Carbon
     {
         return $this->start->copy()->addDays($days)->setTime($hour, 0)->utc();
     }
 
+    // Thực hiện thao tác khai thác trong kịch bản trình diễn lịch bay.
     private function execute(string $actor, string $action, array $data): object
     {
         return app(OperationsService::class)->execute($this->actors[$actor], $action, $data);
     }
 
+    // Chuẩn bị hoặc chạy các kịch bản trình diễn lịch bay.
     public function run(string $key, ?string $startsOn, array $actors): array
     {
         $this->guard();
@@ -169,6 +180,7 @@ final class M02Fixtures
         });
     }
 
+    // Tổng hợp kế hoạch, chuyến và trạng thái đã tạo trong kịch bản mẫu.
     public function report(string $key): array
     {
         $db = DB::connection('ops');
@@ -201,6 +213,7 @@ final class M02Fixtures
         return ['key' => $key, 'status' => $set->status, 'starts_on' => $set->starts_on, 'plan_ids' => $planIds, 'flight_ids' => $ids, 'states' => $rows->countBy('status'), 'published' => $rows->whereNotNull('published_at')->count(), 'groups' => $groups, 'manifest' => $m];
     }
 
+    // Lưu trữ bộ kế hoạch/dữ liệu với các kiểm tra trạng thái và lịch sử.
     public function archive(string $key, User $actor): array
     {
         $this->guard();

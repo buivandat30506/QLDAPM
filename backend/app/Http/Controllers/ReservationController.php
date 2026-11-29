@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tạo/xem/hủy PNR và khởi tạo thanh toán cho hành trình.
+ */
 
 namespace App\Http\Controllers;
 
@@ -12,11 +18,13 @@ use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
+    // Hiển thị danh sách mã đặt chỗ của hành khách.
     public function index(Request $r)
     {
         return response()->json(DB::table('reservations')->where('user_id', $r->user()->id)->latest()->paginate(10));
     }
 
+    // Chuẩn bị các lựa chọn chuyến cho hành trình đặt chỗ.
     public function plan(Request $r, FlightCatalog $catalog)
     {
         $d = $r->validate(['trip_type' => 'nullable|in:ONE_WAY,ROUND_TRIP', 'passenger_count' => 'nullable|integer|in:1', 'flight_id' => 'nullable|integer', 'fare_class' => 'nullable|string|regex:/^[A-Z0-9_]{1,20}$/']);
@@ -31,6 +39,7 @@ class ReservationController extends Controller
         return redirect('/?'.http_build_query($query));
     }
 
+    // Tạo mã đặt chỗ và giữ chỗ cho hành trình.
     public function store(Request $r, ReservationService $service)
     {
         $r->validate(['segments' => 'required|array|min:1|max:6']);
@@ -45,6 +54,7 @@ class ReservationController extends Controller
         return $r->expectsJson() ? response()->json($reservation, 201) : redirect('/reservations/'.$reservation->id)->with('message', 'Đã giữ chỗ cho chuyến đi trong 10 phút.');
     }
 
+    // Hiển thị chi tiết mã đặt chỗ và các chặng bay.
     public function show(Request $r, string $id, ReservationService $service)
     {
         $reservation = $service->owned($r->user(), $id);
@@ -64,6 +74,7 @@ class ReservationController extends Controller
         return view('reservation', compact('reservation', 'status', 'passengers', 'segments', 'bookings', 'flights', 'checkout', 'paymentMethods', 'canCancel'));
     }
 
+    // Chuyển đặt chỗ/PNR sang luồng thanh toán theo trạng thái hợp lệ.
     public function pay(Request $r, string $id, ReservationService $service, OutboxRelay $relay)
     {
         $d = $r->validate(['method' => 'required|in:VNPAY,MOMO,BANK']);
@@ -73,6 +84,7 @@ class ReservationController extends Controller
         return $r->expectsJson() ? response()->json($checkout, 202) : back()->with('message', 'Đã tạo một yêu cầu thanh toán chung cho toàn bộ hành trình.');
     }
 
+    // Hủy đặt chỗ/PNR và xử lý các bản ghi/tồn chỗ liên quan.
     public function cancel(Request $r, string $id, ReservationService $service)
     {
         $service->cancel($r->user(), $id);
