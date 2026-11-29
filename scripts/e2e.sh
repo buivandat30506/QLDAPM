@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-./scripts/test.sh --filter=test_three_nodes_are_independent_and_own_the_correct_tables
+./scripts/test.sh --filter=test_all_modules_share_one_database_and_keep_separate_journals
 compose=(docker compose -f compose.yaml -f compose.test.yaml)
 cleanup() { "${compose[@]}" rm -sf e2e-mail-worker e2e-worker e2e; }
 trap cleanup EXIT
