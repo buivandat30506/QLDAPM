@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị bộ lọc khoảng giá hoặc thời lượng chuyến.
+--}}@php
     $bounds=$facets['ranges'][$rangeKey];
     $domainMin=$bounds['min'];
     $domainMax=$bounds['max'];

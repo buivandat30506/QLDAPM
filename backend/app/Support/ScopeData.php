@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Phân loại/kiểm kê dữ liệu và lưu trữ telemetry có guard/fingerprint.
+ */
 
 namespace App\Support;
 
@@ -18,6 +24,7 @@ final class ScopeData
         'finance' => ['fee_catalog'],
     ];
 
+    // Phân loại bảng dữ liệu thành lõi/phụ thuộc/tương thích/cần rà soát.
     public static function classification(string $node, string $table): array
     {
         if (in_array($table, self::CORE[$node], true)) {
@@ -36,6 +43,7 @@ final class ScopeData
         return ['NEEDS_REVIEW', 'Chưa đủ căn cứ xóa lịch sử hỗ trợ, phân tích hoặc tài chính độc lập; giữ nguyên.'];
     }
 
+    // Tạo mã đối chiếu dữ liệu trước khi tinh gọn phạm vi.
     public static function fingerprint(object|array $row): string
     {
         $row = (array) $row;
@@ -44,6 +52,7 @@ final class ScopeData
         return hash('sha256', json_encode($row, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
+    // Kiểm kê bảng, dữ liệu và tham chiếu để lập phương án an toàn.
     public static function inventory(): array
     {
         $result = ['created_at' => now()->toIso8601String(), 'nodes' => []];
@@ -101,12 +110,13 @@ final class ScopeData
         return $result;
     }
 
+    // Lập phương án xử lý dữ liệu theo phạm vi ứng dụng.
     public static function plan(): array
     {
         $db = DB::connection('ops');
         $cutoff = now()->subMinutes(30)->toDateTimeString();
         $rows = $db->table('telemetry')->where('received_at', '<', $cutoff)->orderBy('id')->get();
-        // Refuse deletion if the schema acquired a new dependent or trigger.
+        // Dừng xóa nếu xuất hiện phụ thuộc hoặc bộ kích hoạt mới trong cấu trúc dữ liệu.
         $incoming = $db->select("SELECT TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = 'telemetry'");
         $triggers = $db->select("SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE = 'telemetry'");
         if ($incoming || $triggers) {
@@ -116,6 +126,7 @@ final class ScopeData
         return ['version' => 1, 'cutoff' => $cutoff, 'topology' => (array) $db->selectOne('SELECT @@server_uuid AS uuid, @@hostname AS host'), 'table' => 'telemetry', 'classification' => 'REMOVE_SAFE', 'rows' => $rows->map(fn ($r) => ['id' => $r->id, 'sha256' => self::fingerprint($r)])->all()];
     }
 
+    // Áp dụng phương án xử lý dữ liệu sau khi kiểm tra các phụ thuộc.
     public static function apply(array $plan): int
     {
         $db = DB::connection('ops');

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Rà danh sách chuyến theo đợt với token, cache và giới hạn mỗi lần xử lý.
+ */
 
 namespace App\Modules\Operations;
 
@@ -9,11 +15,13 @@ use Illuminate\Support\Str;
 
 final class ScheduleReview
 {
+    // Tạo khóa phạm vi người dùng/role/sân bay cho dữ liệu xử lý theo đợt.
     private function scope(User $u): string
     {
         return $u->id.':'.$u->role.':'.$u->airport_code;
     }
 
+    // Khởi tạo đợt kiểm tra lịch bay và lưu tiến độ.
     public function start(User $u, array $ids, array $filters): array
     {
         Access::role($u, 'operations', 'ops_manager');
@@ -23,6 +31,7 @@ final class ScheduleReview
         return $this->advance($u, $token);
     }
 
+    // Đọc tiến độ rà lịch trong phạm vi người dùng.
     public function read(User $u, string $token): array
     {
         Access::role($u, 'operations', 'ops_manager');
@@ -50,6 +59,7 @@ final class ScheduleReview
         return $run + ['token' => $token, 'total' => count($run['ids']), 'count' => count($run['results']), 'remaining' => count($run['ids']) - count($run['results']), 'issues' => $issues, 'metrics' => $metrics, 'flight_counts' => $flightCounts];
     }
 
+    // Xử lý phần tiếp theo của đợt rà lịch và lưu tiến độ vào cache.
     public function advance(User $u, string $token): array
     {
         $this->read($u, $token);

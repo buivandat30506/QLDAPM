@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Hoàn thiện dữ liệu kế hoạch bay, đợt phát sinh và đề nghị sửa chuyến.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Hoàn thiện dữ liệu kế hoạch bay, đợt phát sinh và đề nghị sửa chuyến.
     public function up(): void
     {
         Schema::connection('ops')->table('flight_seasons', function (Blueprint $t) {
@@ -37,6 +44,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         if (DB::connection('ops')->table('flight_season_occurrences')->exists() || DB::connection('ops')->table('flight_schedule_changes')->exists()

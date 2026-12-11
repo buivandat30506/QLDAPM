@@ -1,4 +1,9 @@
-<div class="eyebrow">Nhân viên sân bay · {{ auth()->user()->airport_code }}</div><h1>Kiểm soát lên tàu bay</h1>
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị bảng kiểm soát lên tàu của nhân viên.
+--}}<div class="eyebrow">Nhân viên sân bay · {{ auth()->user()->airport_code }}</div><h1>Kiểm soát lên tàu bay</h1>
 <div class="d-flex gap-2 mb-4 flex-wrap"><a class="btn btn-primary" href="/staff/passengers">Tra cứu / Làm thủ tục hành khách</a><a class="btn btn-outline-primary" href="/workspace/baggage">Xử lý hành lý</a></div>
 <div class="kpi-grid"><div class="card-surface">Chuyến sắp khởi hành<div class="kpi-value">{{ $flights->count() }}</div></div><div class="card-surface">Khách đã làm thủ tục<div class="kpi-value">{{ $manifest->whereIn('status',['CHECKED_IN','BOARDED'])->count() }}</div></div><div class="card-surface">Đã lên tàu bay<div class="kpi-value">{{ $manifest->where('status','BOARDED')->count() }}</div></div></div>
 <section class="card-surface"><h2>Xác thực thẻ lên tàu</h2><form method="post" action="/staff/boarding" class="scanner-form">@csrf<div><label class="form-label" for="flight_id">Chuyến bay</label><select class="form-select" id="flight_id" name="flight_id" required>@foreach($flights as $f)<option value="{{ $f->id }}" @selected((string)old('flight_id')===(string)$f->id)>{{ \App\Support\Ui::flight($f) }} · {{ \App\Support\Ui::label($f->status) }}</option>@endforeach</select></div><div><label class="form-label" for="token">Mã thẻ từ máy quét QR</label><input class="form-control" id="token" name="token" minlength="64" maxlength="64" required autocomplete="off" spellcheck="false"></div><button class="btn btn-primary">Xác nhận lên tàu</button></form>

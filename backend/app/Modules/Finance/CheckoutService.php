@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chọn phương thức, tạo phiên thanh toán và chiếu kết quả về đặt chỗ.
+ */
 
 namespace App\Modules\Finance;
 
@@ -12,11 +18,13 @@ use Illuminate\Support\Str;
 
 class CheckoutService
 {
+    // Xác định môi trường/cấu hình có cho phép thanh toán giả lập.
     public function mock(): bool
     {
         return config('payments.mode') === 'mock' && ! app()->environment('production');
     }
 
+    // Lọc các phương thức thanh toán đủ cấu hình và hợp lệ trong môi trường hiện tại.
     public function methods(): array
     {
         $methods = [];
@@ -39,6 +47,7 @@ class CheckoutService
         return $methods;
     }
 
+    // Khởi tạo phiên thanh toán cho đặt chỗ hợp lệ.
     public function start(User $u, string $id, string $method, string $ip): object
     {
         abort_unless($u->role === 'passenger', 403);
@@ -70,7 +79,8 @@ class CheckoutService
         }, 3);
     }
 
-    // Caller already holds inventory and booking locks, including both flights for exchanges.
+    // Tồn chỗ và đặt chỗ đã được khóa, gồm cả hai chuyến khi đổi vé.
+    // Ghi yêu cầu xử lý tiếp theo vào hàng đợi sự kiện của luồng thanh toán.
     public function enqueue(object $b, string $method, string $ip): void
     {
         abort_unless(isset($this->methods()[$method]), 409, 'Phương thức thanh toán chưa sẵn sàng.');
@@ -81,6 +91,7 @@ class CheckoutService
         Events::emit('mysql', 'CheckoutRequested', ['intent_id' => $id, 'booking_id' => $b->id, 'amount' => $b->amount, 'reference' => $b->reference, 'method' => $method, 'mode' => $mode, 'ip_address' => filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '127.0.0.1', 'expires_at' => $b->expires_at]);
     }
 
+    // Ghi thông tin khách hàng đã chuyển khoản khi phiên chưa được báo trước đó.
     public function report(User $u, string $id, string $reference): void
     {
         abort_unless($u->role === 'passenger', 403);
@@ -102,6 +113,7 @@ class CheckoutService
         }, 3);
     }
 
+    // Chiếu trạng thái giao dịch sang phiên thanh toán/đặt chỗ có chống lặp.
     public function project(string $event, array $p): void
     {
         DB::transaction(function () use ($event, $p) {

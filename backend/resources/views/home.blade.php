@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị trang chủ đặt chuyến đi.
+--}}@extends('layouts.app')
 @section('title', 'Trang chủ · Airline Smart')
 @section('content')
 @php($ui=\App\Support\Ui::class)
@@ -19,7 +24,7 @@
 
     <section class="home-booking-card" id="home-booking" aria-labelledby="home-booking-title">
         <div class="home-booking-heading"><div><span class="home-section-kicker">BẮT ĐẦU CHUYẾN ĐI</span><h2 id="home-booking-title">Bạn muốn bay tới đâu?</h2></div><span class="home-search-note">Một chiều hoặc khứ hồi</span></div>
-        <form method="get" action="/" data-home-search data-airport-search data-route-network="{{ json_encode($destinationNetwork) }}" data-default-date="{{ now('Asia/Ho_Chi_Minh')->addDay()->toDateString() }}">
+        <form method="get" action="{{ route('flights.search', [], false) }}" data-home-search data-airport-search data-route-network="{{ json_encode($destinationNetwork) }}" data-default-date="{{ now('Asia/Ho_Chi_Minh')->addDay()->toDateString() }}">
             <div class="home-search-settings"><div><label for="home-trip-type">Loại chuyến đi</label><select class="form-select" id="home-trip-type" name="trip_type"><option value="ONE_WAY">Một chiều</option><option value="ROUND_TRIP">Khứ hồi</option></select></div><span class="single-passenger-note">1 hành khách</span><input type="hidden" name="passenger_count" value="1"></div>
             <div class="home-search-fields"><div><label for="home-origin">Điểm khởi hành</label><select class="form-select" id="home-origin" name="origin" data-airport-origin><option value="">Chọn điểm đi</option>@foreach($airports as $airport)<option value="{{ $airport->code }}">{{ $airport->city }} ({{ $airport->code }})</option>@endforeach</select></div><div><label for="home-destination">Điểm đến</label><select class="form-select" id="home-destination" name="destination" data-airport-destination disabled><option value="">Chọn điểm đi trước</option></select></div><div><label for="home-departure">Ngày khởi hành</label><input class="form-control" id="home-departure" name="date" type="date" value="{{ now('Asia/Ho_Chi_Minh')->addDay()->toDateString() }}" min="{{ now('Asia/Ho_Chi_Minh')->toDateString() }}"></div><div data-home-return hidden><label for="home-return">Ngày về</label><input class="form-control" id="home-return" name="return_date" type="date" min="{{ now('Asia/Ho_Chi_Minh')->toDateString() }}" disabled></div><button type="submit" class="btn home-primary">Tìm chuyến bay <span aria-hidden="true">→</span></button></div>
         </form>
@@ -36,7 +41,7 @@
     @endif
 
     <section class="home-about" aria-labelledby="home-about-title">
-        <div class="home-about-copy"><span class="home-section-kicker">VỀ AIRLINE SMART</span><h2 id="home-about-title">Từ lúc tìm vé<br> đến khi lên máy bay.</h2><p>Airline Smart kết nối các bước đặt vé và phục vụ hành khách. Bạn có thể chọn chuyến bay thẳng hoặc nối chuyến và theo dõi mọi thông tin trong tài khoản.</p><a href="/" class="home-text-link">Khám phá lịch bay →</a></div>
+        <div class="home-about-copy"><span class="home-section-kicker">VỀ AIRLINE SMART</span><h2 id="home-about-title">Từ lúc tìm vé<br> đến khi lên máy bay.</h2><p>Airline Smart kết nối các bước đặt vé và phục vụ hành khách. Bạn có thể chọn chuyến bay thẳng hoặc nối chuyến và theo dõi mọi thông tin trong tài khoản.</p><a href="{{ route('flights.search', [], false) }}" class="home-text-link">Khám phá lịch bay →</a></div>
         <div class="home-network-stats"><div><strong>{{ number_format($stats['airports']) }}</strong><span>Sân bay trong mạng bay</span></div><div><strong>{{ number_format($stats['routes']) }}</strong><span>Đường bay đang hoạt động</span></div><div><strong>{{ number_format($stats['flights']) }}</strong><span>Chuyến bay sắp khởi hành</span></div><p>Số liệu từ lịch bay và mạng đường bay hiện có của hệ thống.</p></div>
     </section>
 
@@ -48,6 +53,6 @@
 
     <section class="home-help" aria-labelledby="home-help-title"><div><span class="home-section-kicker">TRƯỚC KHI CẤT CÁNH</span><h2 id="home-help-title">Thông tin bạn cần biết</h2><p>Chuẩn bị một chút để chuyến đi thuận tiện hơn.</p><a href="{{ auth()->check() ? '/workspace/customer' : '/login' }}" class="home-text-link">Cần hỗ trợ thêm? →</a></div><div class="home-faq"><details><summary>Tôi có thể đặt chuyến khứ hồi không?</summary><p>Có. Chọn Khứ hồi và ngày đi/ngày về. Bạn sẽ chọn lượt đi, lượt về rồi nhập thông tin hành khách một lần cho cả hai lượt.</p></details><details><summary>Khi nào tôi có thể chọn ghế?</summary><p>Sau khi vé được thanh toán và khi thời gian check-in mở, vào chi tiết vé trong Hành trình của tôi để chọn ghế trên sơ đồ cabin.</p></details><details><summary>Tôi theo dõi vé và yêu cầu đổi/hoàn ở đâu?</summary><p>Mở Hành trình của tôi để xem mã đặt chỗ và các vé thành phần. Yêu cầu đổi hoặc hoàn được xử lý theo điều kiện vé và quy trình xác nhận của hệ thống.</p></details></div></section>
 
-    <section class="home-final-cta"><div><span class="home-section-kicker">ĐIỂM ĐẾN ĐANG CHỜ</span><h2>Sẵn sàng cho chuyến đi tiếp theo?</h2></div><a class="btn home-primary" href="/">Đặt chuyến đi <span aria-hidden="true">↗</span></a></section>
+    <section class="home-final-cta"><div><span class="home-section-kicker">ĐIỂM ĐẾN ĐANG CHỜ</span><h2>Sẵn sàng cho chuyến đi tiếp theo?</h2></div><a class="btn home-primary" href="{{ route('flights.search', [], false) }}">Đặt chuyến đi <span aria-hidden="true">↗</span></a></section>
 </div>
 @endsection

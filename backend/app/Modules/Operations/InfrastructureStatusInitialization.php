@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 11/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Khởi tạo trạng thái kỹ thuật hạ tầng có preview trước khi áp dụng.
+ */
 
 namespace App\Modules\Operations;
 
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class InfrastructureStatusInitialization
 {
+    // Kiểm kê và tùy chọn khởi tạo trạng thái kỹ thuật cho hạ tầng đang hoạt động.
     public function run(bool $apply = false): array
     {
         abort_unless(app()->environment(['local', 'testing']), 403);

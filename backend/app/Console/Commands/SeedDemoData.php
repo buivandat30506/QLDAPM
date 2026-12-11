@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 02/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều phối seed dữ liệu demo từ các seeder hiện có.
+ */
 
 namespace App\Console\Commands;
 
@@ -12,6 +18,7 @@ class SeedDemoData extends Command
 
     protected $description = 'Create a complete local airport test dataset without resetting existing data';
 
+    // Nạp dữ liệu mẫu bằng các bộ khởi tạo hiện có.
     public function handle(): int
     {
         if (! app()->environment('local') || config('payments.mode') !== 'mock' || config('payments.bank.mode') !== 'mock') {

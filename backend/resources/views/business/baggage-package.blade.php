@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị lựa chọn gói hành lý cho đặt chỗ.
+--}}@php
     $rules=\App\Modules\Booking\FareRules::decode($b->fare_rules ?? null);
     $base=$b->base_amount ?? ($b->amount-$b->baggage_amount-$b->change_fee_amount);
 @endphp

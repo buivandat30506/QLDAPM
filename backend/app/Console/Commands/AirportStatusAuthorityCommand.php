@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra/cấp thẩm quyền cập nhật trạng thái sân bay qua CLI.
+ */
 
 namespace App\Console\Commands;
 
@@ -12,6 +18,7 @@ class AirportStatusAuthorityCommand extends Command
 
     protected $description = 'Bổ nhiệm/thu hồi quyền airport.operational_status.update; không thay đổi primary role hoặc Multi-role';
 
+    // Kiểm tra/cấp thẩm quyền cập nhật trạng thái sân bay qua CLI.
     public function handle(): int
     {
         $user = User::findOrFail($this->argument('user'));

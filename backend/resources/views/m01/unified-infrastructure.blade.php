@@ -1,4 +1,9 @@
-@php($catalog = \App\Support\InfrastructureCatalog::class)
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh mục hạ tầng thống nhất.
+--}}@php($catalog = \App\Support\InfrastructureCatalog::class)
 @php($aw = \App\Support\AirportWorkspace::class)
 <div class="airport-page" data-airport-page>
     <header class="airport-hero"><div><span class="eyebrow">M01 · Quản lý sân bay</span><h1>Cơ sở hạ tầng sân bay</h1><p class="subtle">{{ $airport ? $airport->code.' · '.$airport->name : 'Chọn sân bay trước khi tra cứu cơ sở hạ tầng.' }}</p></div>@if($airport)<a class="btn btn-outline-primary" href="{{ $aw::url(['flow' => 'infrastructure']) }}">Đổi sân bay</a>@endif</header>

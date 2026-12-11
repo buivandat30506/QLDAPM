@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Kiểm kê, lập phương án và áp dụng tinh gọn dữ liệu có guard.
+ */
 
 namespace App\Console\Commands;
 
@@ -13,6 +19,7 @@ final class CorePruneCommand extends Command
 
     protected $description = 'Opt-in pruning of the dedicated core copy; original airline database is never modified';
 
+    // Kiểm tra dữ liệu và thực hiện phương án tinh gọn an toàn.
     public function handle(): int
     {
         $mode = $this->argument('mode');

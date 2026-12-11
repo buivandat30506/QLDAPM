@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Đổi ghế và xử lý đưa hành khách khỏi chuyến theo quyền/trạng thái.
+ */
 
 namespace App\Modules\Boarding;
 
@@ -16,6 +22,7 @@ use Illuminate\Support\Str;
 
 class PassengerChanges
 {
+    // Đổi ghế của hành khách khi trạng thái/tồn chỗ cho phép.
     public function seat(User $u, array $data): object
     {
         Access::role($u, 'passenger');
@@ -41,6 +48,7 @@ class PassengerChanges
         }, 3);
     }
 
+    // Đưa hành khách khỏi chuyến và cập nhật trạng thái/tồn chỗ liên quan.
     public function offload(User $u, array $data): object
     {
         Access::role($u, 'airport_agent');

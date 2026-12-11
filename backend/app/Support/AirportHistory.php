@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tổng hợp/phân trang lịch sử sửa hồ sơ sân bay và nhãn sự kiện.
+ */
 
 namespace App\Support;
 
@@ -9,6 +15,7 @@ final class AirportHistory
     private const SYSTEM_ACTIONS = ['airport.operational_status.simulated','airport.operational_status.simulation.cleared'];
     private const ACTIONS = ['airport.created','airport.updated','airport.identifiers.imported','airport.operational_status.updated', ...self::SYSTEM_ACTIONS];
 
+    // Tổng hợp và phân trang các nguồn lịch sử hồ sơ sân bay.
     public static function pages(string $airport, bool $canEdit): array
     {
         $db = DB::connection('ops');
@@ -26,6 +33,7 @@ final class AirportHistory
         ];
     }
 
+    // Chọn tiêu đề sự kiện lịch sử theo loại/trạng thái thay đổi.
     public static function title(object $entry): string
     {
         if (($entry->kind ?? null) === 'proposal') {

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Kiểm soát cửa sổ check-in, snapshot và chốt danh sách lên tàu.
+ */
 
 namespace App\Modules\Boarding;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Str;
 
 final class BoardingOperations
 {
+    // Tính cửa sổ mở/đóng check-in từ thời điểm và cấu hình chuyến.
     public static function window(object $flight): array
     {
         $departure = Carbon::parse($flight->departure);
@@ -22,6 +29,7 @@ final class BoardingOperations
         return ['opens' => $flight->checkin_opens_at ? Carbon::parse($flight->checkin_opens_at) : $departure->copy()->subHours(24), 'closes' => ($flight->checkin_closes_at ? Carbon::parse($flight->checkin_closes_at) : $departure->copy()->subMinutes(30))->min($departure->copy()->subMinutes(10))];
     }
 
+    // Xác định chuyến còn cho phép check-in theo chế độ, trạng thái và thời gian.
     public static function canCheckin(object $flight): bool
     {
         $w = self::window($flight);
@@ -29,6 +37,7 @@ final class BoardingOperations
         return $flight->checkin_mode !== 'CLOSED' && in_array($flight->status, ['SCHEDULED', 'DELAYED', 'BOARDING']) && now()->gte($w['opens']) && now()->lt($w['closes']);
     }
 
+    // Cập nhật chế độ kiểm soát check-in của chuyến theo quyền.
     public function control(User $u, int $id, array $input): object
     {
         Access::role($u, 'airport_agent', 'operations', 'ops_manager');
@@ -57,6 +66,7 @@ final class BoardingOperations
         }, 3);
     }
 
+    // Tạo bản chụp danh sách hành khách lên tàu.
     public function snapshot(int $flight): array
     {
         $f = app(FlightCatalog::class)->get($flight);
@@ -68,6 +78,7 @@ final class BoardingOperations
         return ['flight' => ['id' => $f->id, 'number' => $f->number, 'origin' => $f->origin, 'destination' => $f->destination, 'departure' => $f->departure, 'gate' => $f->gate, 'aircraft_id' => $f->aircraft_id], 'rows' => $rows];
     }
 
+    // Chốt danh sách lên tàu sau khi kiểm tra bản dữ liệu đã lưu.
     public function finalize(User $u, int $flight): object
     {
         Access::role($u, 'airport_agent', 'operations', 'ops_manager');
@@ -93,6 +104,7 @@ final class BoardingOperations
         }, 3);
     }
 
+    // Đọc bản chốt danh sách lên tàu theo quyền truy cập.
     public function read(User $u, string $id): object
     {
         Access::role($u, 'airport_agent', 'operations', 'ops_manager');

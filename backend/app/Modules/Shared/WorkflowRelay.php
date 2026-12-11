@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chiếu sự kiện khai thác/tài chính vào luồng đặt chỗ và hoàn tiền.
+ */
 
 namespace App\Modules\Shared;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Str;
 
 class WorkflowRelay
 {
+    // Chuyển sự kiện đến bộ xử lý nghiệp vụ phù hợp.
     public function deliver(string $source, string $id, string $type, array $p): void
     {
         match ([$source, $type]) {
@@ -33,6 +40,7 @@ class WorkflowRelay
         };
     }
 
+    // Đồng bộ sự kiện chuyến bay sang dữ liệu đặt chỗ.
     private function flight(string $id, array $p): void
     {
         DB::transaction(function () use ($id, $p) {
@@ -85,6 +93,7 @@ class WorkflowRelay
         }, 3);
     }
 
+    // Chiếu yêu cầu hoàn tiền sang miền tài chính có chống lặp.
     private function refund(string $id, array $p): void
     {
         $db = DB::connection('finance');
@@ -122,6 +131,7 @@ class WorkflowRelay
         }, 3);
     }
 
+    // Chiếu kết quả hoàn tiền về đặt chỗ và tồn chỗ liên quan.
     private function refundResult(string $id, array $p): void
     {
         DB::transaction(function () use ($id, $p) {

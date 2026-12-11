@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Phân tích ảnh hưởng gián đoạn và gửi/duyệt phương án hỗ trợ hành khách.
+ */
 
 namespace App\Modules\Operations;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Facades\Validator;
 
 final class PassengerRecovery
 {
+    // Tra chuyến/đặt chỗ nguồn dùng phân tích phương án hỗ trợ.
     private function source(User $u, int $id): object
     {
         Access::role($u, 'operations', 'ops_manager');
@@ -24,6 +31,7 @@ final class PassengerRecovery
         return $f;
     }
 
+    // Lấy các chặng liên quan của cùng hành khách trong PNR.
     private function peers(object $booking)
     {
         if (! $booking->reservation_id || ! $booking->passenger_id) {
@@ -36,6 +44,7 @@ final class PassengerRecovery
             ->where(fn ($q) => $q->where('b.status', '!=', 'HELD')->orWhere('b.expires_at', '>', now()))->orderBy('s.position')->select('b.*', 's.position')->get();
     }
 
+    // Tạo mã đối chiếu phiên bản chuyến và đặt chỗ bị ảnh hưởng.
     private function fingerprint(object $b): string
     {
         $f = app(FlightCatalog::class)->get($b->flight_id);
@@ -48,6 +57,7 @@ final class PassengerRecovery
         return hash('sha256', json_encode([$b->id, $b->status, $b->fare_class, $f->version, $peers], JSON_THROW_ON_ERROR));
     }
 
+    // Kiểm tra chuyến thay thế có làm mất kết nối với các chặng khác.
     public function connectionProblem(object $b, object $target): ?string
     {
         $position = $b->reservation_segment_id ? DB::table('reservation_segments')->where('id', $b->reservation_segment_id)->value('position') : null;
@@ -67,6 +77,7 @@ final class PassengerRecovery
         return null;
     }
 
+    // Chọn phương án chuyến đích và kiểm tra điều kiện khả dụng.
     private function target(object $b, int $id, string $fare): object
     {
         $source = app(FlightCatalog::class)->get($b->flight_id);
@@ -79,6 +90,7 @@ final class PassengerRecovery
         return $option;
     }
 
+    // Tổng hợp hành khách, chặng và nguồn lực bị ảnh hưởng bởi gián đoạn.
     public function impact(User $u, int $id): array
     {
         $f = $this->source($u, $id);
@@ -109,6 +121,7 @@ final class PassengerRecovery
         return ['flight' => $f, 'bookings' => $bookings, 'crew' => $ops->table('crew_assignments as a')->join('crew_members as c', 'c.id', '=', 'a.crew_member_id')->where('a.flight_id', $id)->where('a.active', true)->get(['c.name', 'c.position', 'c.qualification']), 'allocations' => $ops->table('resource_allocations as a')->join('airport_resources as r', 'r.id', '=', 'a.resource_id')->where('a.flight_id', $id)->get(['r.code', 'r.type', 'a.starts_at', 'a.ends_at']), 'tasks' => $ops->table('ground_tasks')->where('flight_id', $id)->get(), 'offers' => DB::table('recovery_offers')->where('flight_id', $id)->orderByDesc('created_at')->get()];
     }
 
+    // Lập phương án hỗ trợ hành khách trên chuyến bị gián đoạn.
     public function propose(User $u, array $input): object
     {
         Access::role($u, 'operations');
@@ -138,6 +151,7 @@ final class PassengerRecovery
         }, 3);
     }
 
+    // Chấp thuận hoặc từ chối phương án hỗ trợ hành khách.
     public function decide(User $u, string $id, bool $approve): object
     {
         Access::role($u, 'ops_manager');
@@ -174,6 +188,7 @@ final class PassengerRecovery
         }, 3);
     }
 
+    // Chuẩn bị phương án hỗ trợ cùng điều kiện giá để khách hàng xem.
     public function customer(User $u, string $id): array
     {
         Access::role($u, 'passenger');

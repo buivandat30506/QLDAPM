@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Bổ sung dữ liệu đổi tàu bay và sắp xếp lại ghế.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung dữ liệu đổi tàu bay và sắp xếp lại ghế.
     public function up(): void
     {
         $s = Schema::connection('ops');
@@ -71,6 +78,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         Schema::dropIfExists('seat_reassignments');

@@ -1,9 +1,16 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Khai báo luồng con và chọn biểu mẫu theo ngữ cảnh workspace.
+ */
 
 namespace App\Support;
 
 final class WorkspaceFlow
 {
+    // Trả các luồng con, bảng và hành động của một khu vực workspace.
     public static function definitions(string $section): array
     {
         return match ($section) {
@@ -32,6 +39,7 @@ final class WorkspaceFlow
         };
     }
 
+    // Kiểm tra biểu mẫu có thuộc luồng đang chọn.
     public static function includesForm(?array $flow, string $action, array $fields): bool
     {
         if (! $flow) {

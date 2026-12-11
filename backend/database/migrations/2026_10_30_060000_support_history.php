@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Lưu lịch sử trao đổi trong yêu cầu hỗ trợ.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Lưu lịch sử trao đổi trong yêu cầu hỗ trợ.
     public function up(): void
     {
         Schema::create('support_messages', function (Blueprint $t) {
@@ -25,6 +32,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         Schema::dropIfExists('support_messages');

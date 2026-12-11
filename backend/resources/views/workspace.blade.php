@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu, danh mục và thao tác nghiệp vụ theo vai trò.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Không gian nghiệp vụ · {{ auth()->user()->airport_code??'Toàn hệ thống' }}</div><h1>{{ $title }}</h1>
 @if($section === 'resources')<p class="subtle">Quản lý thời gian sử dụng cổng, quầy làm thủ tục và vị trí đỗ cho từng chuyến bay. Thời gian hiển thị theo giờ Việt Nam (UTC+7).</p>@endif

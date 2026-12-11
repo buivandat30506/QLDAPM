@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Mô hình tài khoản, cast dữ liệu và gửi thông báo xác minh/đặt lại mật khẩu.
+ */
 
 namespace App\Models;
 
@@ -12,11 +18,13 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
+    // Phát hành thông báo xác minh email qua dịch vụ của ứng dụng.
     public function sendEmailVerificationNotification(): void
     {
         app(EmailVerification::class)->issue($this);
     }
 
+    // Gửi thông báo đặt lại mật khẩu dùng token được cung cấp.
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
@@ -28,7 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $attributes = ['role' => 'passenger'];
 
     /**
-     * The attributes that are mass assignable.
+     * Các thuộc tính được phép gán dữ liệu hàng loạt.
      *
      * @var list<string>
      */
@@ -39,7 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Các thuộc tính cần ẩn khi chuyển dữ liệu tài khoản sang mảng hoặc JSON.
      *
      * @var list<string>
      */
@@ -49,8 +57,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
+     * Quy định cách chuyển đổi dữ liệu và băm mật khẩu tài khoản.
      * @return array<string, string>
      */
     protected function casts(): array

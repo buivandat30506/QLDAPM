@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Biến dữ liệu cột/bản ghi thành giá trị hiển thị của workspace.
+ */
 
 namespace App\Support;
 
@@ -9,6 +15,7 @@ class WorkspacePresentation
 {
     private array $maps = [];
 
+    // Chuẩn bị tên hiển thị cho các mã tham chiếu trong bảng dữ liệu.
     public function __construct(array $tables, private ?string $section = null)
     {
         $rows = collect($tables)->flatMap(fn ($t) => $t['rows']->items());
@@ -34,6 +41,7 @@ class WorkspacePresentation
         }
     }
 
+    // Chọn bộ định dạng phù hợp cho giá trị của một cột workspace.
     public function cell(string $key, $value): string
     {
         if ($key === 'reason') {

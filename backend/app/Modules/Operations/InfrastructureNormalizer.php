@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra xung đột và chuẩn hóa ánh xạ dữ liệu hạ tầng cũ.
+ */
 
 namespace App\Modules\Operations;
 
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class InfrastructureNormalizer
 {
+    // Kiểm tra xung đột ánh xạ hạ tầng cũ và danh mục thống nhất.
     public function inspect(): array
     {
         $db = DB::connection('ops');
@@ -48,6 +55,7 @@ class InfrastructureNormalizer
         return ['pending' => $pending, 'conflicts' => $conflicts];
     }
 
+    // Chuẩn hóa các ánh xạ hạ tầng đã qua kiểm tra.
     public function apply(): array
     {
         return DB::connection('ops')->transaction(function () {
@@ -59,7 +67,7 @@ class InfrastructureNormalizer
             foreach (['airport_resources', 'airport_areas'] as $table) {
                 foreach ($db->table($table)->whereNull('infrastructure_id')->orderBy('id')->lockForUpdate()->get() as $row) {
                     abort_if($db->table('airport_infrastructure')->where('airport_code', $row->airport_code)->where('code', $row->code)->exists(), 409, 'Mã chuẩn đã tồn tại; cần xác minh ánh xạ.');
-                    // Preserve verified source names only. InfrastructureDisplay derives labels at read time.
+                    // Chỉ lưu tên nguồn đã xác minh; tên suy ra được tạo khi hiển thị.
                     $id = $db->table('airport_infrastructure')->insertGetId(['airport_code' => $row->airport_code, 'code' => $row->code, 'name' => $table === 'airport_areas' ? $row->name : null, 'type_code' => $row->type, 'active' => $row->active, 'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
                     $db->table($table)->where('id', $row->id)->update(['infrastructure_id' => $id]);
                     if ($table === 'airport_areas') {

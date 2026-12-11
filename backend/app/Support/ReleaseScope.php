@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Quy định màn hình/thao tác được mở và chặn đường vòng qua danh mục dùng chung.
+ */
 
 namespace App\Support;
 
@@ -13,6 +19,7 @@ final class ReleaseScope
 
     public const ACTIONS = ['airport', 'route', 'resource', 'airport_update', 'airport_area', 'master_propose', 'master_approve', 'season_rule', 'schedule', 'season', 'submit', 'submit_batch', 'publish', 'publish_batch', 'flight_state', 'actual_time', 'assign_crew', 'ground_state', 'allocate', 'unallocate', 'resource_propose', 'resource_decide', 'disruption', 'approve_disruption', 'read_notice', 'read_all_notices'];
 
+    // Xác định màn hình ngoài scope và tiêu đề/role của trạng thái giới hạn.
     public static function page(Request $r): ?array
     {
         $section = $r->route('section');
@@ -70,12 +77,13 @@ final class ReleaseScope
         return null;
     }
 
+    // Kiểm tra whitelist thao tác và chặn đường vòng qua master-data.
     public static function allowsAction(Request $r, string $action): bool
     {
         if (! in_array($action, self::ACTIONS, true)) {
             return false;
         }
-        // The generic master-data endpoint must not become a back door to suspended modules.
+        // Không cho phép dùng API danh mục chung để truy cập phân hệ đã tạm khóa.
         if (in_array($action, ['master_propose', 'master_approve'], true)) {
             $entity = $action === 'master_propose' ? $r->input('entity')
                 : DB::connection('ops')->table('master_changes')->where('id', $r->input('change_id'))->value('entity');

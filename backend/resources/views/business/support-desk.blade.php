@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh sách yêu cầu hỗ trợ hành khách.
+--}}@extends('layouts.app')
 @section('title',$title.' · Airline Smart')
 @section('content')
 @php($ui=\App\Support\Ui::class)

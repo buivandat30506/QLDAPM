@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị giao diện lập, kiểm tra và công bố lịch bay.
+--}}@extends('m02.layout')
 @section('title','Lập và công bố lịch bay · Airline Smart')
 @section('heading','Lập và công bố lịch bay')
 @section('actions')@if($tab==='seasons')<a class="btn btn-primary" href="/workspace/planning/plans/new">Lập lịch định kỳ</a>@elseif(\App\Modules\Shared\Access::allows(auth()->user(),'data_admin','operations'))<a class="btn btn-primary" href="/workspace/planning/flights/new">Tạo lịch chuyến bay</a>@endif @endsection

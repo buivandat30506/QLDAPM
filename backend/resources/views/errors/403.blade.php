@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thông báo không đủ quyền truy cập.
+--}}@extends('layouts.app')
 @section('title', 'Không đủ thẩm quyền')
 @section('content')
 <div class="card-surface auth-panel" role="alert">

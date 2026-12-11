@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tạo fixture hạ tầng có manifest và điều kiện local.
+ */
 
 namespace App\Modules\Operations;
 
@@ -19,6 +25,7 @@ final class InfrastructureFixtures
 
     public const NOTE = 'LOCAL TEST SCENARIO ONLY; not verified airport infrastructure. Assumed layout and runway directions; no real BMV technical specifications.';
 
+    // Chặn thao tác dữ liệu mẫu ngoài môi trường cho phép.
     public function guard(): void
     {
         abort_unless(app()->environment(['local', 'testing']) && config('infrastructure.local_fixtures_enabled'), 403, 'Cần local/testing và bật AIRLINE_INFRASTRUCTURE_FIXTURES cho phiên lệnh.');
@@ -26,6 +33,7 @@ final class InfrastructureFixtures
         abort_unless(in_array(config('database.connections.ops.database'), ['airline', 'airline_test', CorePruning::TARGET], true), 403, 'Database không thuộc phạm vi local/test được cho phép.');
     }
 
+    // Lập phương án tạo hạ tầng mẫu cho sân bay.
     public function plan(): array
     {
         return [
@@ -44,6 +52,7 @@ final class InfrastructureFixtures
         ];
     }
 
+    // Thu thập hồ sơ và liên kết nguồn của hạ tầng mẫu.
     private function owned(int $id): array
     {
         $db = DB::connection('ops');
@@ -51,11 +60,13 @@ final class InfrastructureFixtures
         return ['snapshot' => app(InfrastructureService::class)->snapshot($id), 'sources' => $db->table('infrastructure_sources')->where('infrastructure_id', $id)->orderBy('id')->get()->all(), 'resources' => $db->table('airport_resources')->where('infrastructure_id', $id)->orderBy('id')->get()->all()];
     }
 
+    // Tính mã SHA-256 để đối chiếu dữ liệu mẫu.
     private function hash(array $value): string
     {
         return hash('sha256', json_encode($value, JSON_THROW_ON_ERROR));
     }
 
+    // Lập kế hoạch bổ sung loại hạ tầng cục bộ còn thiếu sau khi kiểm tra ánh xạ nguồn cũ.
     private function missingPlan(string $airport): array
     {
         $db = DB::connection('ops');
@@ -85,7 +96,7 @@ final class InfrastructureFixtures
                 $plan[$alias] = $definition;
             }
         }
-        // An existing zone is only a baggage parent when its function has been explicitly recorded.
+        // Chỉ dùng khu vực hiện có làm cha của hạ tầng hành lý khi đã ghi rõ chức năng.
         if (isset($references['claim'])) {
             $claim = $db->table('airport_infrastructure as i')->join('infrastructure_zones as z', 'z.infrastructure_id', '=', 'i.id')->where('i.airport_code', $airport)->where('i.type_code', 'ZONE')->where('z.zone_function', 'BAGGAGE_CLAIM')->orderBy('i.id')->value('i.id');
             if ($claim) {
@@ -94,7 +105,7 @@ final class InfrastructureFixtures
                 $plan['belt']['parent'] = 'terminal';
             }
         }
-        // Only new, explicitly designed endpoints receive fixture associations. Existing endpoints remain unassigned.
+        // Chỉ gán dữ liệu mẫu cho các đầu mối mới được xác định rõ; giữ nguyên các đầu mối đã có.
         if (isset($plan['gate'], $plan['stand'])) {
             $plan['gate']['stands'] = ['stand'];
         }
@@ -108,6 +119,7 @@ final class InfrastructureFixtures
         return [$plan, $references];
     }
 
+    // Kiểm tra tất cả sân bay trước khi áp dụng dữ liệu mẫu.
     public function runAll(bool $apply = false, bool $clear = false, ?User $actor = null): array
     {
         $this->guard();
@@ -133,6 +145,7 @@ final class InfrastructureFixtures
         }, 3);
     }
 
+    // Kiểm tra hoặc tạo hạ tầng theo bộ dữ liệu mẫu.
     public function run(string $airport, bool $apply = false, bool $clear = false, ?User $actor = null, bool $missingOnly = false): array
     {
         $this->guard();
@@ -166,7 +179,7 @@ final class InfrastructureFixtures
             if (! $plan) {
                 return ['created' => 0, 'planned' => 0, 'complete' => true, 'airport' => $airport];
             }
-            // An explicit local opt-in must never turn an operational airport dataset into a fixture set.
+            // Không biến dữ liệu sân bay đang khai thác thành dữ liệu mẫu dù đã bật chế độ thử cục bộ.
             $provided = $db->table('infrastructure_sources as s')->join('airport_infrastructure as i', 'i.id', '=', 's.infrastructure_id')->where('i.airport_code', $airport)->where('s.entry_method', '!=', 'LOCAL_FIXTURE')->exists();
             abort_if($provided, 409, 'Sân bay đã có dữ liệu do đơn vị/người dùng cung cấp; không áp dụng bộ thử nghiệm.');
             foreach (['airport_infrastructure', 'airport_resources', 'airport_areas'] as $table) {
@@ -205,6 +218,7 @@ final class InfrastructureFixtures
         }, 3);
     }
 
+    // Xóa dữ liệu mẫu chưa bị chỉnh sửa và không còn phụ thuộc bên ngoài.
     private function clear(?object $set, bool $apply, ?User $actor): array
     {
         if (! $set || $set->status !== 'ACTIVE') {
@@ -243,7 +257,7 @@ final class InfrastructureFixtures
                 $blocked[] = 'Đề nghị đang tham chiếu bộ dữ liệu';
             }
         }
-        // Refuse unknown future module references, rather than relying on cascading deletion.
+        // Dừng xóa nếu có tham chiếu từ phân hệ chưa biết, không dựa vào xóa dây chuyền.
         $managed = array_merge(['airport_infrastructure', 'airport_resources', 'airport_areas', 'infrastructure_sources', 'infrastructure_links', 'runway_directions'], array_map(fn ($name) => 'infrastructure_'.$name, array_values(InfrastructureCatalog::PROFILE_TABLES)));
         foreach ($db->select("SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name, REFERENCED_TABLE_NAME AS target FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_SCHEMA = ? AND REFERENCED_TABLE_NAME IN ('airport_infrastructure','airport_resources') AND REFERENCED_COLUMN_NAME = 'id'", [$db->getDatabaseName()]) as $fk) {
             if (! in_array($fk->table_name, $managed, true) && $db->table($fk->table_name)->whereIn($fk->column_name, $fk->target === 'airport_resources' ? $resources : $ids)->exists()) {

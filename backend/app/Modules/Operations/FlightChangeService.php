@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Đề nghị/duyệt thay đổi tàu bay, tổ bay và bảo toàn dữ liệu liên miền.
+ */
 
 namespace App\Modules\Operations;
 
@@ -13,16 +19,19 @@ use Illuminate\Support\Str;
 
 class FlightChangeService
 {
+    // Lấy kết nối dữ liệu khai thác chuyến bay.
     private function db()
     {
         return DB::connection('ops');
     }
 
+    // Lấy và chuẩn hóa danh sách ID tổ bay của phương án thay đổi.
     private function crewIds(int $flight): array
     {
         return $this->db()->table('crew_assignments')->where('flight_id', $flight)->where('active', true)->orderBy('crew_member_id')->pluck('crew_member_id')->all();
     }
 
+    // Lập đề nghị đổi tàu, tổ bay hoặc tài nguyên của chuyến.
     public function propose(User $u, array $data): object
     {
         $d = Validator::make($data, ['flight_id' => 'required|integer', 'kind' => 'required|in:AIRCRAFT,CREW', 'target_aircraft_id' => 'nullable|integer', 'crew_ids' => 'nullable|string|regex:/^[0-9]+(,[0-9]+){0,19}$/', 'reason' => 'required|string|between:5,255'])->validate();
@@ -54,6 +63,7 @@ class FlightChangeService
         }, 3);
     }
 
+    // Khóa chuyến và các bản ghi nguồn lực cần thiết để kiểm tra phương án đổi.
     private function lockContext(object $plan): object
     {
         $base = $this->db()->table('flights')->find($plan->flight_id) ?? abort(404);
@@ -69,6 +79,7 @@ class FlightChangeService
         return $this->db()->table('flights')->where('id', $base->id)->lockForUpdate()->first();
     }
 
+    // Chấp thuận hoặc từ chối phương án thay đổi chuyến bay.
     public function decide(User $u, array $data): object
     {
         Access::role($u, 'ops_manager');
@@ -111,12 +122,14 @@ class FlightChangeService
         }, 3);
     }
 
+    // Dừng thao tác khi tàu/tài nguyên của phương án không còn sẵn sàng.
     private function assertAvailable(int $plane, object $f): void
     {
         abort_if($this->db()->table('flights')->where('aircraft_id', $plane)->where('id', '!=', $f->id)->whereNotIn('status', ['DRAFT', 'PENDING', 'CANCELLED'])->where('departure', '<', Carbon::parse($f->arrival)->addMinutes(30))->where('arrival', '>', Carbon::parse($f->departure)->subMinutes(30))->exists(), 409, 'Tàu mới có xung đột lịch/quay đầu.');
         abort_if($this->db()->table('change_reservations')->where('aircraft_id', $plane)->where('starts_at', '<', Carbon::parse($f->arrival)->addMinutes(30))->where('ends_at', '>', Carbon::parse($f->departure)->subMinutes(30))->exists(), 409, 'Tàu đang được giữ cho phương án khác.');
     }
 
+    // Kiểm tra giấy phép, năng định, lịch và thời gian nghỉ của tổ bay được chọn.
     private function validateCrew(array $ids, object $flight): void
     {
         sort($ids);
@@ -127,6 +140,7 @@ class FlightChangeService
         }
     }
 
+    // Thay phân công tổ bay và giữ các thông tin lịch sử liên quan.
     private function replaceCrew(User $u, object $p, object $f, array $ids): object
     {
         $all = array_unique(array_merge($ids, $this->crewIds($f->id)));
@@ -145,6 +159,7 @@ class FlightChangeService
         return $this->db()->table('flight_changes')->find($p->id);
     }
 
+    // Phát sự kiện trạng thái/phương án chuyến sang các miền phụ thuộc.
     private function emitFlight(int $id, string $notice): void
     {
         $f = $this->db()->table('flights')->find($id);
@@ -152,6 +167,7 @@ class FlightChangeService
         Events::emit('ops', 'FlightChanged', ['flight_id' => $id, 'status' => $f->status, 'version' => $f->version, 'capacity' => $plane->capacity, 'seat_layout' => $plane->seat_layout ?? null, 'price' => $f->sale_price, 'number' => $f->number, 'origin' => $f->origin, 'departure' => $f->departure, 'notice' => $notice]);
     }
 
+    // Tiếp nhận kết quả chuẩn bị đổi tàu và quyết định bước tiếp theo của phương án.
     public function prepared(string $event, array $data): void
     {
         $base = $this->db()->table('flight_changes')->find($data['change_id']) ?? throw new \RuntimeException('Unknown aircraft change');
@@ -186,6 +202,7 @@ class FlightChangeService
         }, 3);
     }
 
+    // Tiếp nhận xác nhận chốt thay đổi tàu bay và cập nhật tiến độ phương án.
     public function committed(string $event, array $data): void
     {
         $base = $this->db()->table('flight_changes')->find($data['change_id']) ?? throw new \RuntimeException('Unknown aircraft change');
@@ -210,6 +227,7 @@ class FlightChangeService
         }, 3);
     }
 
+    // Tổng hợp dữ liệu trước/sau, nhãn tàu/tổ bay và ảnh hưởng của phương án đổi chuyến.
     public function detail(User $u, string $id): object
     {
         Access::role($u, 'operations', 'ops_manager', 'crew_scheduler');

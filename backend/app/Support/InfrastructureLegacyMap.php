@@ -1,8 +1,14 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Ánh xạ loại hạ tầng lịch sử sang danh mục đã thu gọn.
+ */
 
 namespace App\Support;
 
-// Historical classifications only: never used as the active input/type catalogue.
+// Chỉ dùng phân loại lịch sử để tham chiếu, không làm danh mục nhập liệu hiện hành.
 final class InfrastructureLegacyMap
 {
     public const CONVERSIONS = [
@@ -25,11 +31,13 @@ final class InfrastructureLegacyMap
         'TAXILANE' => ['TAXIWAY', 'taxiways', ['taxiway_function' => 'STAND_ACCESS']],
     ];
 
+    // Đọc danh mục loại hạ tầng lịch sử được lưu trong dữ liệu tham chiếu.
     public static function archivedTypes(): array
     {
         return json_decode(file_get_contents(database_path('data/infrastructure-types-v1.json')), true, flags: JSON_THROW_ON_ERROR);
     }
 
+    // Xác định các mã loại cũ không còn trong danh mục hiện hành.
     public static function retired(): array
     {
         return array_values(array_diff(array_column(self::archivedTypes(), 'code'), array_keys(InfrastructureCatalog::LABELS)));

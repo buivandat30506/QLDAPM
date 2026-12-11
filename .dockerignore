@@ -1,8 +1,0 @@
-.git
-backend/vendor
-node_modules
-.env
-backend/.env
-backend/storage/logs
-
-backups

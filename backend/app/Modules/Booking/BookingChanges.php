@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người thực hiện: Lê Đức Toàn.
+ * Ngày thực hiện: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Xử lý thay đổi đặt chỗ và điều chỉnh tồn chỗ liên quan.
+ */
 
 namespace App\Modules\Booking;
 
@@ -13,6 +19,7 @@ use Illuminate\Support\Facades\Validator;
 
 class BookingChanges
 {
+    // Xử lý thay đổi đặt chỗ và kiểm tra tồn chỗ.
     public function change(User $u, array $data): object
     {
         Access::role($u, 'passenger');

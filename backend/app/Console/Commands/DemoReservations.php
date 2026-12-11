@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tạo đặt chỗ và trạng thái mẫu cho diễn tập luồng hành khách.
+ */
 
 namespace App\Console\Commands;
 
@@ -19,6 +25,7 @@ class DemoReservations extends Command
 
     protected $description = 'Create local round-trip and multi-city examples with aircraft-specific cabins';
 
+    // Tạo đặt chỗ và trạng thái mẫu cho diễn tập luồng hành khách.
     public function handle(): int
     {
         if (! app()->environment('local') || config('payments.mode') !== 'mock') {
@@ -124,6 +131,7 @@ class DemoReservations extends Command
         return self::SUCCESS;
     }
 
+    // Chuyển tiếp các sự kiện đang chờ của kịch bản trình diễn.
     private function relay(): void
     {
         for ($i = 0; $i < 4; $i++) {

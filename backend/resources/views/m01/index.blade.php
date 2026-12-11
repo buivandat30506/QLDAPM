@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh sách sân bay và bộ lọc tìm kiếm.
+--}}@extends('layouts.app')
 @section('title', 'Danh sách sân bay · Airline Smart')
 @section('content')
 @php($aw = \App\Support\AirportWorkspace::class)

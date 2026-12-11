@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tra cứu hạ tầng theo mục đích và cập nhật vị trí theo quyền.
+ */
 
 namespace App\Http\Controllers;
 
@@ -11,12 +17,14 @@ use Illuminate\Support\Facades\Schema;
 
 class InfrastructureReferenceController extends Controller
 {
+    // Giới hạn loại tra cứu hạ tầng theo mục đích và quyền người dùng.
     private function authorizePurpose(Request $request, string $purpose): void
     {
         $roles = ['baggage' => ['airport_agent', 'data_admin'], 'ground' => ['operations', 'ground_agent', 'data_admin'], 'flight' => ['operations', 'ops_manager', 'data_admin']][$purpose] ?? abort(404);
         Access::role($request->user(), ...$roles);
     }
 
+    // Hiển thị kết quả tra cứu hạ tầng theo quyền truy cập.
     public function index(Request $request, string $purpose, InfrastructureRepository $repository)
     {
         $this->authorizePurpose($request, $purpose);
@@ -57,6 +65,7 @@ class InfrastructureReferenceController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.infrastructure-reference', $data);
     }
 
+    // Cập nhật vị trí phục vụ của thiết bị mặt đất.
     public function location(Request $request, int $id)
     {
         $this->authorizePurpose($request, 'ground');

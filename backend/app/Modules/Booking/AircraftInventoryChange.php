@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chuẩn bị và chốt thay đổi tồn chỗ khi đổi tàu bay.
+ */
 
 namespace App\Modules\Booking;
 
@@ -13,11 +19,13 @@ class AircraftInventoryChange
 {
     private const OCCUPIED = ['PAYMENT_PENDING', 'CONFIRMED', 'CHECKED_IN', 'BOARDED', 'REFUND_PENDING', 'EXCHANGE_PENDING'];
 
+    // Lấy các đặt chỗ còn chiếm chỗ của chuyến theo trạng thái/thời hạn.
     private function bookings(int $flight)
     {
         return DB::table('bookings')->where('flight_id', $flight)->where(fn ($q) => $q->whereIn('status', self::OCCUPIED)->orWhere(fn ($x) => $x->where('status', 'HELD')->where('expires_at', '>', now())))->orderBy('created_at')->orderBy('id')->lockForUpdate()->get();
     }
 
+    // Chuẩn bị tồn chỗ và phương án ghế khi đổi tàu bay.
     public function prepare(string $id, array $p): void
     {
         DB::transaction(function () use ($id, $p) {
@@ -64,6 +72,7 @@ class AircraftInventoryChange
         }, 3);
     }
 
+    // Kiểm tra dữ liệu lặp có khớp yêu cầu đã ghi nhận trước đó.
     private function same(object $receipt, array $p): void
     {
         if ($receipt->flight_id !== (int) $p['flight_id'] || $receipt->target_aircraft_id !== (int) $p['target_aircraft_id'] || $receipt->fence_version !== (int) $p['fence_version'] || $receipt->requested_capacity !== (int) $p['capacity'] || json_decode($receipt->seat_layout ?? 'null', true) !== json_decode($p['seat_layout'] ?? 'null', true) || ! Carbon::parse($receipt->departure)->eq(Carbon::parse($p['departure'])) || $receipt->flight_number !== $p['number']) {
@@ -71,6 +80,7 @@ class AircraftInventoryChange
         }
     }
 
+    // Chốt tồn chỗ và phân ghế theo phương án đổi tàu.
     public function commit(string $id, array $p): void
     {
         DB::transaction(function () use ($id, $p) {

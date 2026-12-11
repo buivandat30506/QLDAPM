@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Phát hành/kiểm tra mã xác minh và đánh dấu tài khoản đã xác thực.
+ */
 
 namespace App\Modules\Customer;
 
@@ -11,6 +17,7 @@ use Illuminate\Support\Facades\Hash;
 
 class EmailVerification
 {
+    // Phát hành mã xác minh và gửi thông báo theo giới hạn hiện tại.
     public function issue(User $user): bool
     {
         return DB::transaction(function () use ($user) {
@@ -32,6 +39,7 @@ class EmailVerification
         }, 3);
     }
 
+    // Kiểm tra mã xác minh và xác nhận địa chỉ email.
     public function verify(User $u, string $code): bool
     {
         $changed = false;

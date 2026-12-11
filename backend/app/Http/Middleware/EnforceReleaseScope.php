@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chặn thao tác/màn hình nằm ngoài phạm vi release hiện tại.
+ */
 
 namespace App\Http\Middleware;
 
@@ -9,13 +15,14 @@ use Illuminate\Http\Request;
 
 final class EnforceReleaseScope
 {
+    // Chặn thao tác/màn hình nằm ngoài phạm vi release hiện tại.
     public function handle(Request $r, Closure $next)
     {
         if (! $r->user()) {
             return $next($r);
         }
         if (! $r->user()->hasVerifiedEmail()) {
-            // These legacy auth-only routes do not carry the verified middleware.
+            // Các đường dẫn đăng nhập cũ chưa áp dụng bước kiểm tra email đã xác minh.
             abort_if(! $r->isMethod('GET') && $r->is('staff/boarding', 'api/v1/boarding'), 403, 'Thao tác chưa được hỗ trợ trong phiên bản hiện tại.');
             return $next($r);
         }

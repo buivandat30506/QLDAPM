@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị thông tin và lịch sử thay đổi đường bay.
+--}}@extends('m02.layout')
 @section('heading',$route->origin.' → '.$route->destination)
 @section('actions')<a href="/workspace/catalog?flow=routes">← Danh sách đường bay</a>@endsection
 @section('body')

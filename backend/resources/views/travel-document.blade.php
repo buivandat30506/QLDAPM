@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị vé và thẻ lên tàu của hành khách.
+--}}@extends('layouts.app')
 @section('title', $kind==='ticket'?'Vé điện tử · Airline Smart':'Thẻ lên tàu · Airline Smart')
 @section('content')
 <div class="document-toolbar d-flex gap-2 mb-4"><button class="btn btn-primary" type="button" data-print>In / Lưu PDF</button><a class="btn btn-outline-primary" href="{{ auth()->user()->role==='passenger'?'/journeys/'.$b->id:'/staff/passengers?q='.urlencode($b->reference) }}">Quay lại hành trình</a></div>

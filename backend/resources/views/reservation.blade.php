@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị chi tiết mã đặt chỗ và các chặng hành trình.
+--}}@extends('layouts.app')
 @section('title', 'Mã đặt chỗ '.$reservation->reference.' · Airline Smart')
 @section('content')
 @php($ui=\App\Support\Ui::class)
@@ -23,7 +28,7 @@
     @php($booking=(object)['id'=>$bookings->where('reservation_initial',true)->first()->id,'amount'=>$reservation->total_amount])
     @include('partials.checkout')<a class="btn btn-outline-primary mt-3" href="/reservations/{{ $reservation->id }}">Cập nhật trạng thái</a>
     @elseif(in_array($status,['EXPIRED','CANCELLED']))
-    <p>Giữ chỗ đã kết thúc. Bạn có thể chọn lại các chuyến đang mở bán.</p><a class="btn btn-primary" href="/">Đặt chuyến đi mới</a>
+    <p>Giữ chỗ đã kết thúc. Bạn có thể chọn lại các chuyến đang mở bán.</p><a class="btn btn-primary" href="{{ route('flights.search', [], false) }}">Đặt chuyến đi mới</a>
     @elseif($canCancel)
     <p class="alert alert-warning">Một chặng đã hết hiệu lực. Hãy hủy các chỗ còn giữ và chọn lại hành trình.</p><form method="post" action="/reservations/{{ $reservation->id }}/cancel">@csrf<button class="btn btn-outline-secondary w-100">Hủy các chỗ chưa thanh toán</button></form>
     @else

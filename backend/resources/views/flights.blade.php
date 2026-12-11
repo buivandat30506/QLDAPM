@@ -1,10 +1,15 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị giao diện tìm kiếm và lựa chọn chuyến bay.
+--}}@extends('layouts.app')
 @section('title', 'Đặt chuyến đi · Airline Smart')
 @section('content')
 <div class="flight-search-page">
     <div class="flight-search-heading"><div><div class="eyebrow">Khám phá hành trình tiếp theo</div><h1>Đặt chuyến đi</h1><p class="subtle">Một chiều hoặc khứ hồi. Chọn chuyến, điền thông tin rồi thanh toán.</p></div></div>
     <section class="search-toolbar card-surface" aria-label="Tìm chuyến bay">
-        <form method="get" action="/" id="flight-search-form" data-flight-search data-airport-search data-default-date="{{ now('Asia/Ho_Chi_Minh')->addDay()->toDateString() }}" data-route-network="{{ json_encode($destinationNetwork) }}">
+        <form method="get" action="{{ route('flights.search', [], false) }}" id="flight-search-form" data-flight-search data-airport-search data-default-date="{{ now('Asia/Ho_Chi_Minh')->addDay()->toDateString() }}" data-route-network="{{ json_encode($destinationNetwork) }}">
             <input type="hidden" name="sort" value="{{ $filters['sort'] }}"><input type="hidden" name="outbound" value="{{ $filters['outbound'] ?? '' }}">
             <div class="trip-search-settings"><div><label class="form-label" for="search-trip-type">Loại chuyến đi</label><select id="search-trip-type" name="trip_type" class="form-select"><option value="ONE_WAY" @selected(($filters['trip_type'] ?? 'ONE_WAY')==='ONE_WAY')>Một chiều</option><option value="ROUND_TRIP" @selected(($filters['trip_type'] ?? '')==='ROUND_TRIP')>Khứ hồi</option></select></div><span class="single-passenger-note">1 hành khách</span><input type="hidden" name="passenger_count" value="1"></div>
             <div><label class="form-label" for="origin">Điểm khởi hành</label><select class="form-select" id="origin" name="origin" data-airport-origin><option value="">Chọn điểm đi</option>@foreach($airports as $a)<option value="{{ $a->code }}" @selected(($filters['origin'] ?? '')===$a->code)>{{ $a->city }} ({{ $a->code }})</option>@endforeach</select></div>

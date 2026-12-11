@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu lập hoặc sửa kế hoạch bay.
+--}}@extends('m02.layout')
 @section('heading',$plan?'Sửa kế hoạch '.$plan->code:'Lập lịch bay định kỳ')
 @section('actions')<a href="{{ $plan?'/workspace/planning/plans/'.$plan->id:'/workspace/planning?tab=seasons' }}">← Quay lại</a>@endsection
 @section('body')

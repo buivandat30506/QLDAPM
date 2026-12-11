@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 11/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra xung đột tàu bay, tổ bay, cửa và điều kiện lịch bay.
+ */
 
 namespace App\Modules\Operations;
 
@@ -9,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 final class ScheduleConflicts
 {
+    // Kiểm tra xung đột lịch tàu bay, tổ bay và tài nguyên.
     public function inspect(object $flight, bool $includeDrafts = true, ?User $user = null): array
     {
         $db = DB::connection('ops');
@@ -49,6 +56,7 @@ final class ScheduleConflicts
         return $issues;
     }
 
+    // Dừng thao tác nếu kết quả kiểm tra có vấn đề chặn nghiệp vụ.
     public function assertValid(object $flight): void
     {
         $issues = $this->inspect($flight, false);

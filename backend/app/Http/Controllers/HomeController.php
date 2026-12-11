@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị trang chủ khách hàng và chuyển nhân viên về bàn làm việc.
+ */
 
 namespace App\Http\Controllers;
 
@@ -8,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
 {
+    // Chuẩn bị trang chủ và thông tin tìm chuyến.
     public function index(Request $r, FlightCatalog $catalog)
     {
         if ($r->user() && $r->user()->role !== 'passenger') {

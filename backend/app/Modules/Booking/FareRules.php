@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chuẩn hóa/version điều kiện giá và tính điều kiện đổi/hoàn.
+ */
 
 namespace App\Modules\Booking;
 
@@ -13,21 +19,25 @@ final class FareRules
 {
     public const DEFAULTS = ['included_baggage_kg' => 20, 'extra_baggage_price_per_kg' => 30000, 'change_allowed' => true, 'refund_allowed' => true, 'change_fee' => 0, 'refund_fee' => 0, 'change_cutoff_minutes' => 30, 'refund_cutoff_minutes' => 30];
 
+    // Chuẩn hóa các điều kiện giá vé từ dữ liệu JSON.
     public static function decode(?string $json): array
     {
         return array_replace(self::DEFAULTS, $json ? json_decode($json, true, 16, JSON_THROW_ON_ERROR) : []);
     }
 
+    // Chụp lại điều kiện giá vé áp dụng cho đặt chỗ.
     public static function snapshot(?object $fare): string
     {
         return json_encode(self::decode($fare?->rules), JSON_THROW_ON_ERROR);
     }
 
+    // Tính mã phiên bản nội dung điều kiện giá để phát hiện thay đổi cạnh tranh.
     public static function version(?string $rules): string
     {
         return hash('sha256', json_encode(self::decode($rules), JSON_THROW_ON_ERROR));
     }
 
+    // Cập nhật điều kiện giá vé sau khi kiểm tra phiên bản.
     public function update(User $u, array $data): object
     {
         Access::role($u, 'data_admin');
@@ -54,6 +64,7 @@ final class FareRules
         });
     }
 
+    // Tính điều kiện và mức hoàn theo quy tắc giá/trạng thái/thời gian.
     public static function refundQuote(object $booking, object $flight): array
     {
         $rules = self::decode($booking->fare_rules ?? null);
@@ -61,6 +72,7 @@ final class FareRules
         return ['allowed' => $rules['refund_allowed'] && in_array($booking->status, ['CONFIRMED', 'CHECKED_IN']) && now()->lt(Carbon::parse($flight->departure)->subMinutes($rules['refund_cutoff_minutes'])) && $booking->amount > $rules['refund_fee'], 'fee' => $rules['refund_fee'], 'amount' => max(0, $booking->amount - $rules['refund_fee']), 'cutoff' => $rules['refund_cutoff_minutes']];
     }
 
+    // Kiểm tra hạn và quyền đổi chuyến theo điều kiện giá.
     public static function changeAllowed(object $booking, object $flight): bool
     {
         $rules = self::decode($booking->fare_rules ?? null);

@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị kết quả rà soát một đợt chuyến bay.
+--}}@extends('m02.layout')
 @section('heading',$action==='submit'?'Gửi phê duyệt lịch bay':'Phê duyệt và công bố lịch bay')
 @section('actions')<a href="/workspace/planning?tab=review">← Lịch chờ xử lý</a>@endsection
 @section('body')

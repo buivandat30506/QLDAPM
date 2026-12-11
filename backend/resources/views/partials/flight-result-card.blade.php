@@ -1,4 +1,9 @@
-<article class="flight-result-card" data-flight-card data-flight-id="{{ $f->journey_key }}" data-passenger-count="{{ $filters['passenger_count'] }}">
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị thông tin một kết quả tìm chuyến.
+--}}<article class="flight-result-card" data-flight-card data-flight-id="{{ $f->journey_key }}" data-passenger-count="{{ $filters['passenger_count'] }}">
     <div class="flight-card-main">
         <div class="flight-carrier"><span class="carrier-symbol" data-carrier="{{ $f->carrier_codes[0] }}" aria-hidden="true">{{ $f->carrier_codes[0] }}</span><div><strong title="{{ implode(' + ', $f->carrier_names) }}">{{ $f->carrier_names[0].(count($f->carrier_names)>1 ? ' +'.(count($f->carrier_names)-1).' hãng' : '') }}</strong><small class="flight-number">{{ $f->number }}</small>@if(($filters['trip_type'] ?? 'ONE_WAY')==='ROUND_TRIP')<span class="round-trip-badge">Khứ hồi</span>@endif</div></div>
         <div class="flight-timeline"><div><strong>{{ $f->departure_time }}</strong><span>{{ $f->origin }}</span></div><div class="flight-route-duration"><span>{{ intdiv($f->duration_minutes,60) }}h {{ str_pad((string)($f->duration_minutes%60),2,'0',STR_PAD_LEFT) }}m</span><div class="flight-route-line"><i></i><span>✈</span></div><small>{{ $f->stop_count ? $f->stop_count.' điểm dừng' : 'Bay thẳng' }}</small>@if($f->via)<small class="flight-via">{{ implode(' · ',$f->via) }}</small>@endif</div><div><strong>{{ $f->arrival_time }}@if($f->arrival_day_offset>0)<sup>+{{ $f->arrival_day_offset }}</sup>@endif</strong><span>{{ $f->destination }}</span></div></div>

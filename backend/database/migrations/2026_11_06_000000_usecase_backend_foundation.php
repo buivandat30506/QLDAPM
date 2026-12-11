@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Bổ sung dữ liệu nền cho nghiệp vụ sân bay, tàu bay và tổ bay.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung dữ liệu nền cho nghiệp vụ sân bay, tàu bay và tổ bay.
     public function up(): void
     {
         $ops = Schema::connection('ops');
@@ -309,6 +316,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         foreach (['reconciliation_adjustments', 'reconciliation_reason_codes', 'fee_catalog'] as $table) {

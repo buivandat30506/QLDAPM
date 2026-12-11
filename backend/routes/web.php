@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Đăng ký route HTTP/API, callback và middleware của các luồng ứng dụng.
+ */
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
@@ -21,7 +27,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PortalController::class, 'flights']);
+Route::get('/', [HomeController::class, 'index'])->name('landing');
+Route::get('/flights', [PortalController::class, 'flights'])->name('flights.search');
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/plan', [ReservationController::class, 'plan']);
 Route::get('/trip/select', [TripController::class, 'select']);
@@ -80,7 +87,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/staff/boarding', [PortalController::class, 'board'])->middleware(['role:airport_agent', 'throttle:60,1']);
     Route::post('/admin/users/{id}/role', [PortalController::class, 'role'])->middleware('role:admin');
 });
-// First-party REST endpoints deliberately retain the web session and CSRF middleware.
+// API nội bộ vẫn dùng phiên đăng nhập và cơ chế bảo vệ CSRF của giao diện web.
 Route::prefix('api/v1')->middleware('throttle:60,1')->group(function () {
     Route::get('/flights', [PortalController::class, 'flights']);
     Route::middleware(['auth', 'verified', 'role:passenger'])->group(function () {
@@ -154,8 +161,7 @@ Route::middleware(['auth', 'verified', 'throttle:90,1'])->group(function () {
     Route::post('/api/v1/actions/{action}', [WorkspaceController::class, 'dispatch']);
     Route::get('/api/v1/baggage/{id}', [WorkspaceController::class, 'trace'])->whereNumber('id');
 
-    // Activity/sequence dashboards for M1, M2 and M3.  They share the
-    // authenticated session and CSRF policy with the existing workspaces.
+    // Các màn hình M1, M2 và M3 dùng chung phiên đăng nhập và chính sách CSRF với bàn làm việc hiện có.
     Route::get('/modules/{module}', [ModuleController::class, 'index'])->whereIn('module', ['m1', 'm2', 'm3']);
     Route::post('/modules/{module}/actions/{action}', [ModuleController::class, 'action'])->whereIn('module', ['m1', 'm2', 'm3']);
     Route::get('/api/v1/modules/{module}', [ModuleController::class, 'index'])->whereIn('module', ['m1', 'm2', 'm3']);

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tiếp nhận callback, yêu cầu thanh toán/chuyển khoản và thao tác hoàn tiền.
+ */
 
 namespace App\Http\Controllers;
 
@@ -12,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class PaymentController extends Controller
 {
+    // Chuẩn bị danh sách chuyển khoản đang chờ tài chính kiểm tra.
     public function review(Request $r)
     {
         \App\Modules\Shared\Access::role($r->user(), 'finance');
@@ -19,6 +26,7 @@ class PaymentController extends Controller
         return view('payment-review', compact('transfers'));
     }
 
+    // Tiếp nhận thông tin tài khoản nhận hoàn tiền theo luồng của hệ thống.
     public function destination(Request $r, string $id, FinanceService $service, OutboxRelay $relay)
     {
         $service->destination($r->user(), $id, $r->all());
@@ -27,6 +35,7 @@ class PaymentController extends Controller
         return back()->with('message', 'Đã gửi tài khoản nhận hoàn tiền để tài chính kiểm tra.');
     }
 
+    // Xác nhận chi hoàn tiền theo giao dịch và người có thẩm quyền.
     public function settleRefund(Request $r, FinanceService $service, OutboxRelay $relay)
     {
         $d = $r->validate(['refund_id' => 'required|integer', 'reference' => 'required|string|between:6,120']);
@@ -36,6 +45,7 @@ class PaymentController extends Controller
         return back()->with('message', 'Đã xác nhận chi hoàn tiền theo mã giao dịch.');
     }
 
+    // Tiếp nhận khai báo chuyển khoản của khách hàng cho phiên thanh toán.
     public function report(Request $r, string $id, CheckoutService $service, OutboxRelay $relay)
     {
         $d = $r->validate(['reference' => 'required|string|between:6,120']);
@@ -45,6 +55,7 @@ class PaymentController extends Controller
         return back()->with('message', 'Đã gửi thông tin chuyển khoản. Tài chính sẽ đối chiếu trước khi xuất vé.');
     }
 
+    // Gửi quyết định xác nhận hoặc từ chối chuyển khoản.
     public function decide(Request $r, GatewayPayments $service, OutboxRelay $relay)
     {
         $d = $r->validate(['intent_id' => 'required|uuid', 'approve' => 'required|boolean', 'reference' => 'nullable|string|between:6,120']);
@@ -55,6 +66,7 @@ class PaymentController extends Controller
         return back()->with('message', 'Đã ghi nhận kết quả đối chiếu chuyển khoản.');
     }
 
+    // Xác thực/tiếp nhận thông báo kết quả thanh toán VNPay.
     public function vnpay(Request $r, GatewayPayments $service, OutboxRelay $relay)
     {
         try {
@@ -70,6 +82,7 @@ class PaymentController extends Controller
         }
     }
 
+    // Xác thực/tiếp nhận thông báo kết quả thanh toán MoMo.
     public function momo(Request $r, GatewayPayments $service, OutboxRelay $relay)
     {
         $payload = json_decode($r->getContent(), true, 32);
@@ -79,6 +92,7 @@ class PaymentController extends Controller
         return response()->noContent();
     }
 
+    // Xử lý lượt quay về từ cổng thanh toán và điều hướng tới giao dịch liên quan.
     public function returned(Request $r, string $provider)
     {
         $r->validate(['vnp_TxnRef' => 'nullable|uuid', 'orderId' => 'nullable|uuid']);

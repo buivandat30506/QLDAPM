@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Mở rộng dữ liệu đội tàu, tổ bay, tài nguyên và khai thác chuyến.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Mở rộng dữ liệu đội tàu, tổ bay, tài nguyên và khai thác chuyến.
     public function up(): void
     {
         $ops = Schema::connection('ops');
@@ -152,6 +159,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         $ops = Schema::connection('ops');

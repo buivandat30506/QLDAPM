@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Khởi tạo tài khoản quản trị local và cấu hình dùng cho demo.
+ */
 
 namespace App\Console\Commands;
 
@@ -13,6 +19,7 @@ class BootstrapLocal extends Command
 
     protected $description = 'Create the first local administrator from private environment settings';
 
+    // Tạo tài khoản quản trị và cấu hình cho môi trường chạy thử.
     public function handle(): int
     {
         if (! app()->environment('local') || ! config('airline.bootstrap_admin')) {

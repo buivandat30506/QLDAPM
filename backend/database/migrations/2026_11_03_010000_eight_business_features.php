@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Bổ sung điều kiện vé, sửa hành khách, danh sách lên tàu và đối soát.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung điều kiện vé, sửa hành khách, danh sách lên tàu và đối soát.
     public function up(): void
     {
         Schema::connection('ops')->table('flights', function (Blueprint $t) {
@@ -112,6 +119,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         foreach (['financial_adjustments', 'statement_rows', 'statement_batches'] as $table) {

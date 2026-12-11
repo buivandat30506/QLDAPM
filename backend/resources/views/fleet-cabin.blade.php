@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị sơ đồ khoang ghế theo tàu bay.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Đội tàu bay · Cấu hình chỗ ngồi</div><h1>Sơ đồ cabin theo tàu bay</h1>
 <p class="subtle">Cấu hình cabin áp dụng cho các chuyến bay mới được công bố. Mỗi chuyến giữ một bản sơ đồ riêng; vé và ghế đã có được bảo toàn theo sơ đồ của chuyến.</p>

@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị chi tiết lịch và nguồn lực của chuyến bay.
+--}}@extends('m02.layout')
 @section('heading',$flight->number.' · '.$flight->origin.' → '.$flight->destination)
 @section('actions')<a href="/workspace/planning">← Danh sách chuyến bay</a>@endsection
 @section('body')

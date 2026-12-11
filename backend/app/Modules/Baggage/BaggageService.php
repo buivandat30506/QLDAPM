@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Gắn thẻ, quét trạng thái và truy vết hành lý.
+ */
 
 namespace App\Modules\Baggage;
 
@@ -14,6 +20,7 @@ use Illuminate\Support\Str;
 
 class BaggageService
 {
+    // Gắn thẻ hành lý với hành khách/chuyến theo dữ liệu hợp lệ.
     public function tag(User $u, array $data): object
     {
         Access::role($u, 'airport_agent');
@@ -47,6 +54,7 @@ class BaggageService
         }, 3);
     }
 
+    // Ghi nhận sự kiện quét/trạng thái hành lý theo quyền và dữ liệu chuyến.
     public function scan(User $u, array $data): object
     {
         Access::role($u, 'airport_agent');
@@ -80,6 +88,7 @@ class BaggageService
         }, 3);
     }
 
+    // Tra dữ liệu truy vết hành lý và các sự kiện theo quyền.
     public function trace(User $u, int $id): object
     {
         $bag = DB::table('baggage')->find($id) ?? abort(404);

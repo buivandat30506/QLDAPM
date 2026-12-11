@@ -1,4 +1,9 @@
-@php($canUpdateStatus = \App\Support\AirportStatusAuthority::canUpdate(auth()->user(), $airport->code))
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị trạng thái vận hành và thao tác cập nhật sân bay.
+--}}@php($canUpdateStatus = \App\Support\AirportStatusAuthority::canUpdate(auth()->user(), $airport->code))
 <section class="airport-card airport-operation" id="airport-operation">
     <div class="airport-operation-overview">
         <h2>Trạng thái vận hành</h2>

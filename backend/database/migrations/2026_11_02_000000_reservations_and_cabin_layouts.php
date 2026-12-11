@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Bổ sung mã đặt chỗ nhiều chặng và sơ đồ khoang ghế.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung mã đặt chỗ nhiều chặng và sơ đồ khoang ghế.
     public function up(): void
     {
         Schema::connection('ops')->table('aircraft', fn (Blueprint $t) => $t->json('seat_layout')->nullable());
@@ -61,6 +68,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         if (DB::table('reservations')->exists()) {

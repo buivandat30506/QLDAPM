@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Quản lý PNR nhiều chặng, khóa dữ liệu, giữ chỗ/hủy/thanh toán.
+ */
 
 namespace App\Modules\Booking;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Str;
 
 class ReservationService
 {
+    // Lấy mã đặt chỗ thuộc người dùng đang thao tác.
     public function owned(User $u, string $id): object
     {
         Access::role($u, 'passenger');
@@ -22,6 +29,7 @@ class ReservationService
         return DB::table('reservations')->where('id', $id)->where('user_id', $u->id)->first() ?? abort(404);
     }
 
+    // Giữ chỗ cho hành khách, kiểm tra tồn chỗ và thời hạn giữ.
     public function hold(User $u, array $input): object
     {
         Access::role($u, 'passenger');
@@ -69,7 +77,7 @@ class ReservationService
             foreach ($ids as $flight) {
                 app(CommerceRepository::class)->lockInventory($flight);
             }
-            // Inventory precedes the account lock, matching booking inserts and their user FK locks.
+            // Khóa tồn chỗ trước tài khoản để thống nhất thứ tự khóa khi tạo đặt chỗ.
             DB::table('users')->where('id', $u->id)->lockForUpdate()->first();
             $old = DB::table('reservations')->where('user_id', $u->id)->where('idempotency_key', $d['idempotency_key'])->first();
             if ($old) {
@@ -108,6 +116,7 @@ class ReservationService
         }, 3);
     }
 
+    // Khóa các bản ghi liên quan để xử lý một nhóm đặt chỗ nhất quán.
     private function lock(User $u, string $id)
     {
         $this->owned($u, $id);
@@ -120,6 +129,7 @@ class ReservationService
         return DB::table('bookings')->where('reservation_id', $id)->where('reservation_initial', true)->orderBy('reference')->lockForUpdate()->get();
     }
 
+    // Hủy đặt chỗ/PNR và xử lý các bản ghi/tồn chỗ liên quan.
     public function cancel(User $u, string $id): void
     {
         DB::transaction(function () use ($u, $id) {
@@ -133,6 +143,7 @@ class ReservationService
         }, 3);
     }
 
+    // Chuyển đặt chỗ/PNR sang luồng thanh toán theo trạng thái hợp lệ.
     public function pay(User $u, string $id, string $method, string $ip): object
     {
         $reservation = $this->owned($u, $id);

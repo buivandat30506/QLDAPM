@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Bổ sung quy trình tổ bay, mặt đất, bảo dưỡng và hỗ trợ hành khách.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung quy trình tổ bay, mặt đất, bảo dưỡng và hỗ trợ hành khách.
     public function up(): void
     {
         $ops = Schema::connection('ops');
@@ -208,6 +215,7 @@ return new class extends Migration
         }
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         foreach (['reconciliation_imports'] as $table) Schema::connection('finance')->dropIfExists($table);

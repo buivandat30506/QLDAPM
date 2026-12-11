@@ -1,11 +1,19 @@
+/**
+ * Người phụ trách: Phan Ngọc Vinh.
+ * Ngày thực hiện: 09/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Gửi form module bằng fetch, CSRF và hiển thị phản hồi/lỗi.
+ */
 (() => {
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const feedback = document.querySelector('[data-module-feedback]');
+  // Hiển thị nội dung phản hồi và đánh dấu lỗi trên form module.
   const setFeedback = (message, error = false) => {
     if (!feedback) return;
     feedback.textContent = message || '';
     feedback.classList.toggle('is-error', error);
   };
+  // Đọc giá trị ô nhập và đổi ô đánh dấu thành 1 hoặc 0 để gửi dữ liệu.
   const value = (input) => {
     if (input.type === 'checkbox') return input.checked ? '1' : '0';
     return input.value;

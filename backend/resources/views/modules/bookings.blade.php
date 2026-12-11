@@ -1,4 +1,9 @@
-@extends('modules._shell')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh sách đặt chỗ gần nhất.
+--}}@extends('modules._shell')
 @section('module-body')
 <section class="card-surface mb-4">
     <h2>Đặt chỗ gần nhất</h2>

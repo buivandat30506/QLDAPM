@@ -1,4 +1,9 @@
-@php($optional = static fn (array $field): bool => str_ends_with($field['type'], '-optional'))
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 10/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu tạo hoặc chỉnh sửa dữ liệu sân bay.
+--}}@php($optional = static fn (array $field): bool => str_ends_with($field['type'], '-optional'))
 <form method="post" action="/workspace/actions/{{ $form['action'] }}" class="m01-form">
     @csrf
     @foreach($form['fields'] as $field)

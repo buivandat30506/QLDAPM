@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị dữ liệu tổ bay và dịch vụ mặt đất.
+--}}@extends('layouts.app')
 @section('title', $title.' · Airline Smart')
 @section('content')
 <h1>{{ $title }}</h1>

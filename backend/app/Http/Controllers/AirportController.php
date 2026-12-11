@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tra cứu hồ sơ sân bay, xem trước/đề nghị cập nhật và kiểm soát trạng thái.
+ */
 
 namespace App\Http\Controllers;
 
@@ -19,11 +25,13 @@ use Illuminate\Validation\ValidationException;
 
 class AirportController extends Controller
 {
+    // Giữ bộ lọc và màn hình sân bay đang thao tác.
     private function context(Request $request, string $flow): array
     {
         return $request->only($flow === 'airports' ? ['q', 'page'] : ['airport', 'source', 'kind', 'q', 'page']) + ['flow' => $flow];
     }
 
+    // Hiển thị danh sách sân bay hoặc hạ tầng theo bộ lọc.
     public function index(Request $request)
     {
         if ($request->query('flow') === 'infrastructure' && ! $request->has('source') && ! $request->expectsJson() && app(InfrastructureCompatibility::class)->ready()) {
@@ -75,6 +83,7 @@ class AirportController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.infrastructure', $data);
     }
 
+    // Hiển thị hồ sơ và lịch sử của sân bay.
     public function show(Request $request, string $airport)
     {
         $record = AirportWorkspace::airport($request->user(), $airport, true);
@@ -96,6 +105,7 @@ class AirportController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.airport-detail', $data);
     }
 
+    // Kiểm tra thẩm quyền và cập nhật trạng thái hoạt động sân bay.
     public function status(Request $request, string $airport)
     {
         abort_unless(AirportStatusAuthority::canUpdate($request->user(), $airport), 403, 'Cần quyền cập nhật trạng thái của Giám đốc trong đúng phạm vi sân bay.');
@@ -116,6 +126,7 @@ class AirportController extends Controller
         return $request->expectsJson() ? response()->json(['status' => $data['operational_status']]) : back()->with('message', 'Đã ghi nhận trạng thái vận hành sân bay.');
     }
 
+    // Gửi đề nghị sửa hồ sơ sân bay qua luồng danh mục có phê duyệt.
     public function proposeAirport(Request $request, string $airport, MasterDataService $master)
     {
         AirportWorkspace::airport($request->user(), $airport);
@@ -139,6 +150,7 @@ class AirportController extends Controller
         }, 3);
     }
 
+    // Kiểm tra và chuẩn hóa các trường được sửa trong hồ sơ sân bay.
     private function profileInput(Request $request, object $record): array
     {
         $data = $request->validate(AirportProfile::rules(), [], AirportProfile::FIELDS + ['reason'=>'lý do sửa']);
@@ -148,6 +160,7 @@ class AirportController extends Controller
         return $data;
     }
 
+    // Đối chiếu thay đổi hồ sơ sân bay và trả dữ liệu xem trước.
     public function previewAirport(Request $request, string $airport)
     {
         $record = AirportWorkspace::airport($request->user(), $airport);
@@ -159,6 +172,7 @@ class AirportController extends Controller
         return $request->expectsJson() ? response()->json($payload) : view('m01.airport-edit-preview',$payload);
     }
 
+    // Hiển thị thông tin và lịch phân bổ tài nguyên sân bay.
     public function resource(Request $request, string $source, int $id)
     {
         abort_unless(in_array($source, ['resources', 'areas'], true), 404);
@@ -178,6 +192,7 @@ class AirportController extends Controller
         return $request->expectsJson() ? response()->json($data) : view('m01.resource-detail', $data);
     }
 
+    // Gửi đề nghị thay đổi tài nguyên khai thác.
     public function proposeResource(Request $request, int $id, MasterDataService $master)
     {
         $allowed = AirportWorkspace::airports($request->user())->select('code');

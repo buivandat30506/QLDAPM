@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị phương án thay đổi chuyến bay trước và sau.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Điều chỉnh nguồn lực</div><h1>{{ $change->flight->number }} · {{ $change->kind==='AIRCRAFT'?'Đổi tàu bay':'Thay tổ bay' }}</h1>
 @php($statusLabels=['PENDING'=>'Chờ phê duyệt','PREPARING'=>'Đang kiểm tra chỗ và giữ tàu','COMMITTING'=>'Đang áp dụng cấu hình mới','COMPLETED'=>'Hoàn tất','REJECTED'=>'Đã từ chối','FAILED'=>'Không áp dụng'])

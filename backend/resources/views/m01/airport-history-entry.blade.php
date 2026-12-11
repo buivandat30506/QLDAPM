@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị một mục lịch sử thay đổi sân bay.
+--}}@php
     $isProposal = $entry->kind === 'proposal';
     $who = $isProposal && $entry->status === 'APPROVED' ? $entry->approved_by : $entry->created_by;
     $before = \App\Support\AirportProfile::decode($entry->before_data);

@@ -1,4 +1,9 @@
-@if($paginator->hasPages())
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị điều hướng phân trang kết quả tìm chuyến.
+--}}@if($paginator->hasPages())
 <nav class="d-flex justify-content-between align-items-center gap-3 flex-wrap" aria-label="Phân trang chuyến bay">
     <small class="subtle">Hiển thị {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} trên {{ $paginator->total() }} chuyến bay</small>
     <ul class="pagination pagination-sm mb-0">

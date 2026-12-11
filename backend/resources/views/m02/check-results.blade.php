@@ -1,4 +1,9 @@
-<section class="card-surface"><h2>Kết quả kiểm tra và cảnh báo</h2>
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị kết quả kiểm tra lịch bay và cảnh báo xung đột.
+--}}<section class="card-surface"><h2>Kết quả kiểm tra và cảnh báo</h2>
 @if($checked===null)<p class="text-muted">Chọn phạm vi rồi bấm “Kiểm tra và cảnh báo”. Chưa chạy kiểm tra.</p>
 @else
 <p>Đã kiểm tra <strong>{{ $checked['count'] }} / {{ $checked['total'] }}</strong> chuyến · Chưa kiểm tra: <strong>{{ $checked['remaining'] }}</strong>.</p>

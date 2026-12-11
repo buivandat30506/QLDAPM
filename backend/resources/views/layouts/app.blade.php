@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Dựng bố cục chung và thanh điều hướng của ứng dụng.
+--}}@php
     $isStaff = auth()->check() && auth()->user()->role !== 'passenger';
 @endphp
 <!doctype html>
@@ -36,9 +41,9 @@
         <header class="site-header {{ $isStaff ? 'staff-header' : '' }}">
             <nav class="container nav-shell" aria-label="Điều hướng chính">
                 @if($isStaff)<button type="button" class="sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Mở menu"><span></span><span></span><span></span></button>@endif
-                <a class="brand" href="{{ $isStaff ? '/staff' : '/home' }}"><span class="brand-mark" aria-hidden="true">✈</span><span>AIRLINE<span class="brand-light"> SMART</span></span></a>
+                <a class="brand" href="{{ $isStaff ? '/staff' : route('landing', [], false) }}"><span class="brand-mark" aria-hidden="true">✈</span><span>AIRLINE<span class="brand-light"> SMART</span></span></a>
                 <div class="nav-links">
-                    <a href="{{ $isStaff ? '/staff' : '/home' }}" @if(request()->is('home') || ($isStaff && request()->is('staff'))) aria-current="page" @endif>Trang chủ</a><a href="/" @if(request()->is('/')) aria-current="page" @endif>Đặt chuyến đi</a>
+                    <a href="{{ $isStaff ? '/staff' : route('landing', [], false) }}" @if(request()->routeIs('landing', 'home') || ($isStaff && request()->is('staff'))) aria-current="page" @endif>Trang chủ</a><a href="{{ route('flights.search', [], false) }}" @if(request()->routeIs('flights.search')) aria-current="page" @endif>Đặt chuyến đi</a>
                     @auth
                         @if(auth()->user()->role === 'passenger')<a href="/journeys" @if(request()->is('journeys*')) aria-current="page" @endif>Hành trình của tôi</a>@endif
                         <a class="nav-icon-link" href="/workspace/notifications" aria-label="Thông báo">♧<span class="nav-icon-label">Thông báo</span></a>@if(auth()->user()->role === 'passenger')<a href="/workspace/customer">Hỗ trợ</a>@endif

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Điều phối các thao tác nghiệp vụ mở rộng và màn hình bị giới hạn scope.
+ */
 
 namespace App\Http\Controllers;
 
@@ -28,6 +34,7 @@ class BusinessController extends Controller
         'passenger-recovery' => ['Hành khách bị gián đoạn', ['operations', 'ops_manager']],
     ];
 
+    // Hiển thị trạng thái giới hạn của nhóm nghiệp vụ ngoài phạm vi release.
     public function index(Request $r, string $section)
     {
         $meta = self::AREAS[$section] ?? abort(404);
@@ -48,6 +55,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($data) : view('business.passenger-recovery', $data);
     }
 
+    // Chuẩn bị dữ liệu biểu mẫu sửa thông tin đặt chỗ.
     public function edit(Request $r, string $id)
     {
         $reservation = app(ReservationService::class)->owned($r->user(), $id);
@@ -64,6 +72,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($data) : view('business.reservation-edit', $data);
     }
 
+    // Nhận và gửi thay đổi thông tin đặt chỗ sang dịch vụ nghiệp vụ.
     public function saveEdit(Request $r, string $id)
     {
         $change = app(ReservationEdits::class)->submit($r->user(), $id, $r->all());
@@ -71,6 +80,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json(['id' => $change->id, 'status' => $change->status], 201) : redirect('/reservations/'.$id.'/details?passenger='.$change->passenger_id)->with('message', $change->status === 'APPLIED' ? 'Đã cập nhật thông tin; hạn giữ chỗ giữ nguyên.' : 'Đã gửi yêu cầu sửa thông tin để nhân viên duyệt.');
     }
 
+    // Tra cứu hành lý và mở đặt chỗ liên quan.
     public function baggage(Request $r, string $id)
     {
         $d = $r->validate(['package' => 'required|regex:/^\d{1,2}:\d{1,12}$/']);
@@ -80,6 +90,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($b) : redirect($b->reservation_id ? '/reservations/'.$b->reservation_id : '/journeys/'.$id)->with('message', 'Đã cập nhật hành lý và tổng tiền trước thanh toán.');
     }
 
+    // Chuẩn bị dữ liệu trước/sau của một yêu cầu sửa hành khách.
     public function revision(Request $r, string $id)
     {
         Access::role($r->user(), 'customer_service');
@@ -91,6 +102,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json(compact('change', 'before', 'after')) : view('business.passenger-revision', compact('change', 'before', 'after'));
     }
 
+    // Hiển thị bản chốt danh sách hành khách lên tàu.
     public function manifest(Request $r, string $id)
     {
         $manifest = app(BoardingOperations::class)->read($r->user(), $id);
@@ -101,6 +113,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($manifest) : view('business.manifest', compact('manifest'));
     }
 
+    // Tiếp nhận lựa chọn hỗ trợ và điều hướng sang đặt chỗ đích đã tạo.
     public function recoveryOffer(Request $r, string $id)
     {
         Access::role($r->user(), 'passenger');
@@ -113,6 +126,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($data) : view('business.recovery-offer', $data);
     }
 
+    // Xử lý đổi chuyến từ phương án hỗ trợ đã có.
     public function recoveryExchange(Request $r, string $id)
     {
         Access::role($r->user(), 'passenger');
@@ -127,6 +141,7 @@ class BusinessController extends Controller
         return $r->expectsJson() ? response()->json($exchange, 201) : redirect('/journeys/'.$exchange->target_booking_id)->with('message', 'Đã gửi yêu cầu đổi theo phương án. Tài chính sẽ duyệt trước khi bạn thanh toán vé mới.');
     }
 
+    // Thực hiện thao tác nghiệp vụ và trả kết quả cho yêu cầu.
     public function action(Request $r, string $action)
     {
         abort_unless(in_array($action, ['recovery_propose', 'recovery_decide'], true), 403);

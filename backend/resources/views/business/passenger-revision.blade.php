@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 09/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị chi tiết đề nghị sửa thông tin hành khách.
+--}}@extends('layouts.app')
 @section('title','Duyệt sửa thông tin hành khách · Airline Smart')
 @section('content')
 @php($ui=\App\Support\Ui::class)

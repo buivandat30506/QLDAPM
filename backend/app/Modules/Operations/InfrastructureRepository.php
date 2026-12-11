@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tổng hợp danh sách/tìm kiếm hạ tầng và tạo URL chi tiết thống nhất.
+ */
 
 namespace App\Modules\Operations;
 
@@ -9,6 +15,7 @@ use App\Support\InfrastructureDisplay;
 
 class InfrastructureRepository
 {
+    // Lọc hạ tầng theo sân bay, loại và từ khóa tìm kiếm.
     public function search(Builder $query, string $search): void
     {
         $term = '%'.addcslashes($search, '\\%_').'%';
@@ -26,6 +33,7 @@ class InfrastructureRepository
         });
     }
 
+    // Hợp nhất hạ tầng thống nhất và dữ liệu legacy chưa ánh xạ thành truy vấn danh sách.
     public function listing(string $airport)
     {
         $db = DB::connection('ops');
@@ -42,6 +50,7 @@ class InfrastructureRepository
         return $db->query()->fromSub($query, 'infrastructure');
     }
 
+    // Tạo URL giữ ngữ cảnh bộ lọc hoặc định danh của bản ghi.
     public static function url(object $row, array $context = []): string
     {
         return ($row->canonical_id ? '/workspace/catalog/infrastructure/items/'.$row->canonical_id : '/workspace/catalog/infrastructure/'.$row->legacy_source.'/'.$row->legacy_id).'?'.http_build_query($context);

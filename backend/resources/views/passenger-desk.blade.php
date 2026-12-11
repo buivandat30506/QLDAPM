@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị bàn làm việc phục vụ hành khách.
+--}}@extends('layouts.app')
 @section('content')
 <div class="eyebrow">Dịch vụ hành khách · {{ auth()->user()->airport_code }}</div><h1>Phục vụ hành khách</h1>
 <section class="card-surface mb-4"><form method="get" class="d-flex gap-3 flex-wrap"><div class="flex-grow-1"><label class="form-label" for="passenger-search">Mã đặt chỗ, họ tên hoặc email</label><input class="form-control" name="q" id="passenger-search" value="{{ request('q') }}" required maxlength="100" autocomplete="off"></div><button class="btn btn-primary align-self-end">Tìm hành khách</button></form></section>

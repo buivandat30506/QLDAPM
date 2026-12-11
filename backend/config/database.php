@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Định nghĩa database chung và ba connection logic ops/mysql/finance.
+ */
 
 $unified = env('DB_TOPOLOGY', 'single-database') === 'single-database';
 $connection = fn ($host, $database, $node) => [

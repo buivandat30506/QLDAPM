@@ -1,10 +1,15 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị bộ lọc và danh sách chuyến phù hợp.
+--}}@php
     $ui = \App\Support\Ui::class;
     $airportsByCode = $airports->keyBy('code');
     $query = collect($filters)->except('page')->filter(fn($value)=>$value!==null && $value!=='' && $value!==[])->all();
-    $url = fn($changes)=>'/?'.http_build_query(array_merge($query, $changes));
+    $url = fn($changes)=>route('flights.search', array_merge($query, $changes), false);
     $clearQuery = array_intersect_key($query, array_flip(['origin','destination','date','passenger_count','trip_type','return_date','outbound']));
-    $clearUrl = '/'.($clearQuery ? '?'.http_build_query($clearQuery) : '');
+    $clearUrl = route('flights.search', $clearQuery, false);
     $rangeKeys=['price_min','price_max','duration_min','duration_max','layover_min','layover_max'];
     $active = collect($query)->except(['origin','destination','date','passenger_count','sort','trip_type','return_date','outbound',...$rangeKeys])->reject(fn($value,$key)=>$key==='available_only' && !$value)->sum(fn($value)=>is_array($value) ? count($value) : 1);
     foreach(['price','duration','layover'] as $rangeKey) { if(isset($query[$rangeKey.'_min']) || isset($query[$rangeKey.'_max'])) $active++; }
@@ -30,7 +35,7 @@
         <button class="btn btn-primary w-100 mt-3" type="submit" form="flight-search-form">Áp dụng bộ lọc</button>
     </aside>
     <section class="flight-results-main" aria-label="Kết quả tìm chuyến bay">
-        @if($outboundQuote)<section class="selected-outbound"><span class="round-trip-badge">Khứ hồi</span><strong>Đã chọn lượt đi · Tiếp theo chọn lượt về</strong>@include('partials.trip-direction',['direction'=>$outboundQuote['directions']['outbound'],'label'=>'Lượt đi','compact'=>true])<a href="{{ '/?'.http_build_query(['trip_type'=>'ROUND_TRIP','passenger_count'=>$filters['passenger_count']]) }}">Chọn lại lượt đi</a></section>@endif
+        @if($outboundQuote)<section class="selected-outbound"><span class="round-trip-badge">Khứ hồi</span><strong>Đã chọn lượt đi · Tiếp theo chọn lượt về</strong>@include('partials.trip-direction',['direction'=>$outboundQuote['directions']['outbound'],'label'=>'Lượt đi','compact'=>true])<a href="{{ route('flights.search', ['trip_type'=>'ROUND_TRIP','passenger_count'=>$filters['passenger_count']], false) }}">Chọn lại lượt đi</a></section>@endif
         <div class="results-title"><div><h2>@if($outboundQuote)Chọn lượt về: @elseif(($filters['trip_type'] ?? '')==='ROUND_TRIP')Chọn lượt đi: @endif @if(!empty($filters['origin']) && !empty($filters['destination'])){{ $airportsByCode->get($filters['origin'])?->city ?? $filters['origin'] }} <span class="subtle">→</span> {{ $airportsByCode->get($filters['destination'])?->city ?? $filters['destination'] }}@else Chuyến bay dành cho bạn @endif</h2><p class="subtle mb-0"><strong data-flight-result-count>{{ $flights->total() }}</strong> lịch trình · {{ $filters['passenger_count'] }} hành khách · Giá mỗi người / lượt</p></div>@if(($filters['trip_type'] ?? '')==='ROUND_TRIP')<span class="round-trip-badge">Khứ hồi</span>@endif</div>
         <nav class="flight-date-strip" aria-label="Giá vé theo ngày"><a class="date-tile {{ empty($filters['date']) ? 'is-active' : '' }}" href="{{ $url(['date'=>null]) }}" data-flight-search-link><span>Lịch bay</span><strong>Mọi ngày</strong></a>@foreach($dates as $day)<a class="date-tile {{ ($filters['date'] ?? '')===$day['day'] ? 'is-active' : '' }}" href="{{ $url(['date'=>$day['day']]) }}" data-flight-search-link><span>{{ $day['label'] }}</span><strong>{{ $day['price']!==null ? $ui::money($day['price']) : 'Chưa có chuyến' }}</strong></a>@endforeach</nav>
         <div class="flight-sort-bar"><nav aria-label="Sắp xếp nhanh">@foreach(['recommended'=>'Đề xuất','price_asc'=>'Giá thấp nhất','duration'=>'Bay nhanh nhất'] as $key=>$label)<a href="{{ $url(['sort'=>$key]) }}" data-flight-search-link @if($filters['sort']===$key) aria-current="true" @endif><strong>{{ $label }}</strong><small>{{ ['recommended'=>'Ưu tiên chuyến còn chỗ','price_asc'=>'Tiết kiệm chi phí','duration'=>'Tiết kiệm thời gian'][$key] }}</small></a>@endforeach</nav><div class="flight-sort-select"><label class="visually-hidden" for="flight-sort">Sắp xếp chuyến bay</label><select class="form-select" id="flight-sort" data-flight-sort>@foreach(\App\Modules\Flights\FlightSearch::SORTS as $key=>$label)<option value="{{ $key }}" @selected($filters['sort']===$key)>{{ $label }}</option>@endforeach</select></div></div>

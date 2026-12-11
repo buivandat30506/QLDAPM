@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Lưu/lưu trữ kế hoạch, xem trước/sinh chuyến và kiểm soát duyệt/công bố.
+ */
 
 namespace App\Modules\Operations;
 
@@ -15,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class SchedulePlanning
 {
+    // Kiểm tra dữ liệu chuyến ứng viên trước khi tạo/cập nhật lịch.
     private function validateCandidate(object $flight): void
     {
         $db = DB::connection('ops');
@@ -23,6 +30,7 @@ final class SchedulePlanning
         app(ScheduleConflicts::class)->assertValid($flight);
     }
 
+    // Lấy kế hoạch bay trong phạm vi được phép.
     public function plan(User $user, int $id): object
     {
         Access::role($user, 'data_admin', 'operations', 'ops_manager');
@@ -33,6 +41,7 @@ final class SchedulePlanning
         return $plan;
     }
 
+    // Lấy chuyến bay để lập hoặc chỉnh sửa lịch.
     public function flight(User $user, int $id): object
     {
         Access::role($user, 'data_admin', 'operations', 'ops_manager');
@@ -42,6 +51,7 @@ final class SchedulePlanning
         return $row;
     }
 
+    // Kiểm tra và lưu kế hoạch bay.
     public function save(User $user, array $input, ?int $id = null): object
     {
         Access::role($user, 'data_admin', 'operations', 'ops_manager');
@@ -96,6 +106,7 @@ final class SchedulePlanning
         }, 3);
     }
 
+    // Dựng danh sách chuyến dự kiến từ kế hoạch bay.
     public function preview(User $user, int $id, string $from, string $to): array
     {
         $plan = $this->plan($user, $id);
@@ -131,6 +142,7 @@ final class SchedulePlanning
         return ['plan' => $plan, 'rows' => $rows, 'from' => $from, 'to' => $to, 'route' => $route, 'aircraft' => $db->table('aircraft')->find($plan->aircraft_id)];
     }
 
+    // Lưu trữ kế hoạch bay sau khi kiểm tra các chuyến liên quan.
     public function archive(User $user, int $id, int $version): object
     {
         return DB::connection('ops')->transaction(function () use ($user, $id, $version) {
@@ -147,6 +159,7 @@ final class SchedulePlanning
         }, 3);
     }
 
+    // Phát sinh chuyến bay từ kế hoạch đã kiểm tra.
     public function generate(User $user, int $id, string $from, string $to, int $version): array
     {
         Access::role($user, 'data_admin', 'operations');
@@ -181,6 +194,7 @@ final class SchedulePlanning
         }, 3);
     }
 
+    // Kiểm tra hoặc áp dụng thao tác trên một đợt chuyến, giữ kết quả từng dòng.
     public function batch(User $user, string $action, array $ids, bool $apply): array
     {
         abort_unless(in_array($action, ['submit', 'publish'], true), 422);
@@ -232,6 +246,7 @@ final class SchedulePlanning
         return ['rows' => $rows, 'applied' => true, 'message' => 'Đã hoàn tất cả đợt.'];
     }
 
+    // Gửi đề nghị chỉnh chuyến bay và giữ dấu vết phiên bản nguồn.
     public function proposeEdit(User $user, int $id, array $input): int
     {
         Access::role($user, 'operations');
@@ -261,6 +276,7 @@ final class SchedulePlanning
         }, 3);
     }
 
+    // Duyệt đề nghị sửa chuyến sau khi kiểm tra người duyệt và phiên bản.
     public function approveEdit(User $user, int $id): void
     {
         Access::role($user, 'ops_manager');

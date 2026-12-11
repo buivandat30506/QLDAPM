@@ -1,4 +1,9 @@
-<details class="airport-card airport-disclosure" id="airport-edit" @if($errors->hasAny(['name','city','timezone','reason','changes']) || !empty($draft)) open @endif>
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 11/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị biểu mẫu đề nghị sửa hồ sơ sân bay.
+--}}<details class="airport-card airport-disclosure" id="airport-edit" @if($errors->hasAny(['name','city','timezone','reason','changes']) || !empty($draft)) open @endif>
     <summary>Đề nghị sửa hồ sơ {{ $airport->code }}</summary>
     <p class="subtle">Đối chiếu thông tin hiện tại, nhập nội dung cần sửa rồi xem lại trước khi gửi.</p>
     <form method="post" action="/workspace/catalog/airports/{{ $airport->code }}/changes/preview" class="airport-form">

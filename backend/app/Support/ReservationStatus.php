@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tổng hợp trạng thái PNR từ các booking ban đầu mà không lưu cột trạng thái mới.
+ */
 
 namespace App\Support;
 
@@ -6,7 +12,7 @@ use Illuminate\Support\Collection;
 
 final class ReservationStatus
 {
-    /** Reservations have no status column; display the existing aggregate of their initial tickets. */
+    // Tổng hợp trạng thái từ các vé ban đầu để hiển thị, không lưu thêm trạng thái cho mã đặt chỗ.
     public static function fromBookings(object $reservation, Collection $original): string
     {
         if ($original->isEmpty()) {

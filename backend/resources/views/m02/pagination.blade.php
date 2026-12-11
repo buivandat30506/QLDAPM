@@ -1,4 +1,9 @@
-<div class="m02-pagination">
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị điều hướng phân trang của danh sách chuyến.
+--}}<div class="m02-pagination">
 <small>Hiển thị {{ $paginator->firstItem()??0 }}–{{ $paginator->lastItem()??0 }} / {{ $paginator->total() }} kết quả</small>
 @if($paginator->hasPages())<nav aria-label="Phân trang"><ul class="pagination">
 <li class="page-item {{ $paginator->onFirstPage()?'disabled':'' }}">@if(!$paginator->onFirstPage())<a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">Trước</a>@else<span class="page-link">Trước</span>@endif</li>

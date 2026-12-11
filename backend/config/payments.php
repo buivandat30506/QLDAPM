@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Cấu hình chế độ/provider thanh toán và điều kiện mock.
+ */
 
 return [
     'mode' => env('PAYMENT_MODE', 'gateway'),

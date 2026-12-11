@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Danh mục đường bay, biểu mẫu và phê duyệt đề nghị sửa.
+ */
 
 namespace App\Http\Controllers;
 
@@ -10,11 +16,13 @@ use Illuminate\Support\Facades\DB;
 
 class RouteManagementController extends Controller
 {
+    // Tạo truy vấn đường bay kèm tên sân bay đi và đến.
     private function query()
     {
         return DB::connection('ops')->table('routes as r')->join('airports as o', 'o.code', '=', 'r.origin')->join('airports as d', 'd.code', '=', 'r.destination')->select('r.*', 'o.name as origin_name', 'd.name as destination_name');
     }
 
+    // Hiển thị danh sách đường bay và đề nghị chờ duyệt.
     public function index(Request $request)
     {
         Access::role($request->user(), 'data_admin');
@@ -43,6 +51,7 @@ class RouteManagementController extends Controller
         return $request->expectsJson() ? response()->json(compact('routes', 'pending', 'airports')) : view('m02.routes', compact('routes', 'pending', 'airports'));
     }
 
+    // Hiển thị biểu mẫu tạo đường bay.
     public function create(Request $request)
     {
         Access::role($request->user(), 'data_admin');
@@ -50,6 +59,7 @@ class RouteManagementController extends Controller
         return view('m02.route-form', ['airports' => DB::connection('ops')->table('airports')->orderBy('code')->get()]);
     }
 
+    // Kiểm tra và tạo đường bay mới.
     public function store(Request $request, OperationsService $service)
     {
         $result = $service->execute($request->user(), 'route', $request->all());
@@ -57,6 +67,7 @@ class RouteManagementController extends Controller
         return $request->expectsJson() ? response()->json($result, 201) : redirect('/workspace/catalog/routes/'.$result->id)->with('message', 'Đã tạo đường bay.');
     }
 
+    // Hiển thị chi tiết và lịch sử thay đổi đường bay.
     public function show(Request $request, int $id)
     {
         Access::role($request->user(), 'data_admin');
@@ -69,6 +80,7 @@ class RouteManagementController extends Controller
         return $request->expectsJson() ? response()->json(compact('route', 'changes', 'plans')) : view('m02.route-detail', compact('route', 'changes', 'plans', 'actors'));
     }
 
+    // Gửi đề nghị thay đổi thông tin đường bay.
     public function propose(Request $request, int $id, MasterDataService $service)
     {
         Access::role($request->user(), 'data_admin');
@@ -82,6 +94,7 @@ class RouteManagementController extends Controller
         return $request->expectsJson() ? response()->json($result, 201) : back()->with('message', 'Đã gửi thay đổi; cần người khác phê duyệt.');
     }
 
+    // Duyệt đề nghị thay đổi đường bay theo quyền.
     public function approve(Request $request, int $id, int $change, MasterDataService $service)
     {
         Access::role($request->user(), 'data_admin');

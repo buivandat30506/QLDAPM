@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh sách chuyến phục vụ điều hành khai thác.
+--}}@extends('m02.layout')
 @section('heading','Theo dõi chuyến bay')
 @section('body')
 <form method="get" class="card-surface m02-actions"><label>Số hiệu chuyến bay<input name="q" value="{{ request('q') }}" placeholder="Tìm chuyến đã công bố"></label><button class="btn btn-primary">Lọc</button><a href="/workspace/scheduling?flow=monitoring">Xóa lọc</a></form>

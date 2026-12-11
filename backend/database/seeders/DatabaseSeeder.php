@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị dữ liệu nền/demo cho airports, aircraft, routes, airport_resources, work_orders, crew_members.
+ */
 
 namespace Database\Seeders;
 
@@ -7,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
+    // Nạp dữ liệu nền và dữ liệu mẫu theo cấu hình ứng dụng.
     public function run(): void
     {
         $this->call(InfrastructureTypeSeeder::class);

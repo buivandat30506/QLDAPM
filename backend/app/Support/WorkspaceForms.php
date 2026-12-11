@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Chuẩn bị cấu hình form và danh mục lựa chọn theo quyền/scope.
+ */
 
 namespace App\Support;
 
@@ -8,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class WorkspaceForms
 {
+    // Chuẩn bị lựa chọn và giá trị mặc định cho biểu mẫu nghiệp vụ.
     public function prepare(array $forms, User $user, array $scopeEntities = []): array
     {
         if (! $forms) {

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tra dữ liệu chuyến, điều kiện giá, số chỗ còn và thuộc tính hành trình.
+ */
 
 namespace App\Modules\Flights;
 
@@ -8,16 +14,19 @@ use Illuminate\Support\Facades\DB;
 
 class FlightCatalog
 {
+    // Tra chuyến bay theo ID hoặc trả lỗi 404 nếu không tồn tại.
     public function get(int $id): object
     {
         return DB::connection('ops')->table('flights')->find($id) ?? abort(404);
     }
 
+    // Lấy danh sách sân bay theo mã và quyền của người dùng.
     public function airports()
     {
         return DB::connection('ops')->table('airports')->orderBy('code')->get();
     }
 
+    // Tạo mạng điểm đến theo đường bay đang hoạt động, tối đa ba chặng.
     public function destinationNetwork(): array
     {
         $direct = DB::connection('ops')->table('routes')->where('active', true)
@@ -47,11 +56,13 @@ class FlightCatalog
         return $network;
     }
 
+    // Tra các chuyến đang mở bán theo bộ lọc tìm kiếm.
     public function search(array $filters)
     {
         return app(FlightSearch::class)->search($filters)['flights'];
     }
 
+    // Tạo các lựa chọn chuyến/hạng vé với số chỗ còn trong ngày tìm kiếm.
     public function options(array $filters): array
     {
         if (empty($filters['origin']) || empty($filters['destination']) || $filters['origin'] === $filters['destination']) {

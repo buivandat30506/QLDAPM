@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Dùng chung – Nền tảng/Tài khoản/Tích hợp.
+ * Chức năng: Tìm chuyến, hành trình, giữ chỗ, thanh toán, check-in/QR và readiness.
+ */
 
 namespace App\Http\Controllers;
 
@@ -27,6 +33,7 @@ use Illuminate\Validation\Rule;
 
 class PortalController extends Controller
 {
+    // Tìm chuyến theo bộ lọc và chuẩn bị kết quả trả về.
     public function flights(Request $r, FlightCatalog $catalog, FlightSearch $search)
     {
         $filters = $r->validate([
@@ -80,6 +87,7 @@ class PortalController extends Controller
         return $r->expectsJson() ? response()->json($data['flights']) : view('flights', $data);
     }
 
+    // Hiển thị danh sách hành trình của hành khách.
     public function journeys(Request $r, CommerceRepository $repo, FlightCatalog $catalog)
     {
         $filters = $r->validate([
@@ -109,6 +117,7 @@ class PortalController extends Controller
         return view('journeys', compact('bookings', 'reservations', 'reservationPassengers', 'reservationSegments', 'filters'));
     }
 
+    // Giữ chỗ cho hành khách, kiểm tra tồn chỗ và thời hạn giữ.
     public function hold(Request $r, BookingService $service)
     {
         $d = $r->validate(['flight_id' => 'required|integer|min:1', 'idempotency_key' => 'required|string|min:8|max:80', 'fare_class' => 'nullable|string|regex:/^[A-Z0-9_]{1,20}$/']);
@@ -117,6 +126,7 @@ class PortalController extends Controller
         return $r->expectsJson() ? response()->json($b, 201) : redirect('/journeys/'.$b->id);
     }
 
+    // Hiển thị đặt chỗ và thông tin thẻ lên tàu.
     public function show(Request $r, string $id, CommerceRepository $repo, FlightCatalog $catalog, BoardingService $boarding)
     {
         $booking = $repo->owned($id, $r->user()->id);
@@ -154,6 +164,7 @@ class PortalController extends Controller
         return view('booking', compact('booking', 'passenger', 'flight', 'ticket', 'pass', 'qr', 'inventory', 'occupied', 'seatRows', 'allowedSeats', 'baggage', 'alternatives', 'exchange', 'checkout', 'paymentMethods'));
     }
 
+    // Chuyển đặt chỗ/PNR sang luồng thanh toán theo trạng thái hợp lệ.
     public function pay(Request $r, string $id, BookingService $service, OutboxRelay $relay, CommerceRepository $repo)
     {
         if ($r->expectsJson() && $r->has('scenario')) {
@@ -163,13 +174,14 @@ class PortalController extends Controller
             $d = $r->validate(['method' => 'required|in:VNPAY,MOMO,BANK']);
             app(CheckoutService::class)->start($r->user(), $id, $d['method'], $r->ip());
         }
-        // Best effort immediate delivery; durable worker handles a network outage.
+        // Thử gửi thông báo ngay, hàng đợi sẽ gửi lại nếu mất kết nối.
         $relay->drain();
         $b = $repo->owned($id, $r->user()->id);
 
         return $r->expectsJson() ? response()->json($b, $b->status === 'PAYMENT_PENDING' ? 202 : 200) : back()->with('message', $b->status === 'CONFIRMED' ? 'Thanh toán thành công. Vé đã được xuất.' : 'Đã tiếp nhận thanh toán. Vui lòng theo dõi trạng thái đặt chỗ.');
     }
 
+    // Hủy đặt chỗ/PNR và xử lý các bản ghi/tồn chỗ liên quan.
     public function cancel(Request $r, string $id, BookingService $service)
     {
         $b = $service->cancel($id, $r->user()->id);
@@ -177,6 +189,7 @@ class PortalController extends Controller
         return $r->expectsJson() ? response()->json($b) : back()->with('message', 'Đã hủy giữ chỗ.');
     }
 
+    // Kiểm tra điều kiện làm thủ tục và cấp thông tin thẻ lên tàu.
     public function checkin(Request $r, string $id, BoardingService $service)
     {
         $d = $r->validate(['seat' => 'required|string|max:4']);
@@ -185,6 +198,7 @@ class PortalController extends Controller
         return $r->expectsJson() ? response()->json($pass) : back()->with('message', 'Check-in thành công.');
     }
 
+    // Đối chiếu QR với chuyến bay và ghi nhận kết quả kiểm soát lên tàu.
     public function board(Request $r, BoardingService $service)
     {
         $d = $r->validate(['flight_id' => 'required|integer', 'token' => 'required|string|size:64']);
@@ -193,12 +207,14 @@ class PortalController extends Controller
         return $r->expectsJson() ? response()->json($result) : back()->withInput(['flight_id' => $d['flight_id']])->with('message', 'Đã xác nhận boarding · Hành khách '.$result->reference.' · ghế '.$result->seat);
     }
 
+    // Chuẩn bị dữ liệu KPI và bàn làm việc theo vai trò người dùng.
     public function staff(Request $r)
     {
         $data = app(StaffDashboard::class)->data($r->user());
         return view('staff-dashboard', $data);
     }
 
+    // Kiểm tra dữ liệu và cập nhật vai trò tài khoản theo quyền quản trị.
     public function role(Request $r, int $id)
     {
         $d = $r->validate(['role' => ['required', Rule::in(Access::ROLES)], 'airport_code' => 'nullable|size:3']);
@@ -216,6 +232,7 @@ class PortalController extends Controller
         return back()->with('message', 'Đã cập nhật quyền.');
     }
 
+    // Kiểm tra topology/bảng dữ liệu và trả trạng thái readiness của ứng dụng.
     public function health()
     {
         try {

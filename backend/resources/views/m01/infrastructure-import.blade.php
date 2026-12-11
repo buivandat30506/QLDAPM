@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị giao diện nhập dữ liệu hạ tầng.
+--}}@extends('layouts.app')
 @section('title', 'Nhập hạ tầng · Airline Smart')
 @section('content')
 <div class="airport-page">

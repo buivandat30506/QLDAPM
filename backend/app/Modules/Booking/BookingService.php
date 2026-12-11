@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Giữ chỗ, hết hạn, hủy và chuyển đặt chỗ sang thanh toán.
+ */
 
 namespace App\Modules\Booking;
 
@@ -10,8 +16,10 @@ use Illuminate\Support\Str;
 
 class BookingService
 {
+    // Khởi tạo dịch vụ đặt chỗ với kho dữ liệu và danh mục chuyến.
     public function __construct(private CommerceRepository $repo, private FlightCatalog $catalog) {}
 
+    // Giữ chỗ cho hành khách, kiểm tra tồn chỗ và thời hạn giữ.
     public function hold(int $user, int $flight, string $key, string $fareClass = 'ECONOMY'): object
     {
         $f = $this->catalog->get($flight);
@@ -19,9 +27,7 @@ class BookingService
 
         return DB::transaction(function () use ($user, $flight, $key, $fareClass) {
             $stock = $this->repo->lockInventory($flight);
-            // Re-read the authoritative flight row after taking the inventory
-            // lock. A schedule can be cancelled or closed between the initial
-            // availability check and this transaction.
+            // Đọc lại chuyến sau khi khóa tồn chỗ vì lịch có thể vừa bị hủy hoặc đóng bán.
             $current = $this->catalog->get($flight);
             abort_unless(in_array($current->status, ['SCHEDULED', 'BOARDING', 'DELAYED'], true)
                 && now()->lt($current->departure), 409, 'Chuyến không còn mở bán.');
@@ -58,7 +64,8 @@ class BookingService
         }, 3);
     }
 
-    // Caller always owns the inventory lock; expiry and new holds serialize on that row.
+    // Giữ khóa tồn chỗ để xử lý tuần tự việc hết hạn và giữ chỗ mới.
+    // Xử lý các giữ chỗ hết hạn của một chuyến cụ thể.
     private function expireFlight(int $flight): void
     {
         $expired = DB::table('bookings')->where('flight_id', $flight)->where('status', 'HELD')->where('expires_at', '<=', now())->get();
@@ -69,6 +76,7 @@ class BookingService
         }
     }
 
+    // Giải phóng giữ chỗ hết hạn và điều chỉnh dữ liệu liên quan.
     public function expire(): void
     {
         $expiredFlights = DB::table('bookings')->select('flight_id')->where('status', 'HELD')->where('expires_at', '<=', now());
@@ -80,6 +88,7 @@ class BookingService
         }
     }
 
+    // Hủy đặt chỗ/PNR và xử lý các bản ghi/tồn chỗ liên quan.
     public function cancel(string $id, int $user): object
     {
         $b = $this->repo->owned($id, $user);
@@ -101,6 +110,7 @@ class BookingService
         }, 3);
     }
 
+    // Chuyển đặt chỗ/PNR sang luồng thanh toán theo trạng thái hợp lệ.
     public function pay(string $id, int $user, string $scenario): object
     {
         abort_unless(config('payments.simulator_enabled') && ! app()->environment('production'), 403, 'Thanh toán thử nghiệm đã bị tắt. Vui lòng chọn phương thức thanh toán.');

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tải mẫu CSV, xem trước và nhập danh mục hạ tầng.
+ */
 
 namespace App\Http\Controllers;
 
@@ -9,6 +15,7 @@ use Illuminate\Support\Str;
 
 class InfrastructureImportController extends Controller
 {
+    // Chuẩn bị dữ liệu biểu mẫu nhập hạ tầng theo sân bay.
     public function form(Request $request)
     {
         $request->validate(['airport' => 'required|regex:/^[A-Z]{3}$/']);
@@ -17,6 +24,7 @@ class InfrastructureImportController extends Controller
         return view('m01.infrastructure-import', compact('airport'));
     }
 
+    // Trả tệp CSV mẫu để người dùng nhập đúng cấu trúc.
     public function template(Request $request)
     {
         AirportWorkspace::airports($request->user());
@@ -29,6 +37,7 @@ class InfrastructureImportController extends Controller
         }, 'infrastructure-import.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    // Kiểm tra tệp nhập và hiển thị hạ tầng dự kiến tạo.
     public function preview(Request $request, InfrastructureImport $import)
     {
         $data = $request->validate(['airport_code' => 'required|regex:/^[A-Z]{3}$/', 'source_reference' => 'required|string|max:500', 'file' => 'required|file|max:1024'], ['file.file'=>'Vui lòng chọn tệp CSV.', 'file.max'=>'Tệp CSV không được vượt 1 MB.'], ['file'=>'tệp CSV', 'source_reference'=>'tài liệu hoặc người cung cấp', 'airport_code'=>'sân bay']);
@@ -40,6 +49,7 @@ class InfrastructureImportController extends Controller
         return view('m01.infrastructure-import', compact('airport', 'rows', 'token') + ['source' => $data['source_reference']]);
     }
 
+    // Nhập bộ dữ liệu hạ tầng đã được kiểm tra.
     public function store(Request $request, InfrastructureImport $import)
     {
         $request->validate(['token' => 'required|string']);

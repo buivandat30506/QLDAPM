@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chọn lượt đi/về, tính báo giá và nhận dữ liệu hành khách/liên hệ.
+ */
 
 namespace App\Http\Controllers;
 
@@ -12,6 +18,7 @@ use Illuminate\Support\Str;
 
 class TripController extends Controller
 {
+    // Nhận lựa chọn chuyến đi/về và điều hướng theo các bước hành trình.
     public function select(Request $r, TripSelection $selections)
     {
         $d = $r->validate(['flights' => 'required|string|regex:/^\d+(,\d+){0,2}$/', 'fare_class' => 'required|string|regex:/^[A-Z0-9_]{1,20}$/', 'trip_type' => 'required|in:ONE_WAY,ROUND_TRIP', 'passenger_count' => 'required|integer|in:1', 'outbound' => 'nullable|string|max:6000', 'return_date' => 'nullable|date_format:Y-m-d']);
@@ -30,7 +37,7 @@ class TripController extends Controller
                 abort_unless(! empty($data['return_date']) && $data['return_date'] >= Carbon::parse($first->departure)->tz('Asia/Ho_Chi_Minh')->toDateString(), 422, 'Vui lòng chọn ngày về hợp lệ.');
                 $data['quoted_total'] = $quote['total'];
 
-                return $this->preview($r, $data, $quote, '/?'.http_build_query(['origin' => $last->destination, 'destination' => $first->origin, 'date' => $data['return_date'], 'trip_type' => 'ROUND_TRIP', 'passenger_count' => 1, 'outbound' => $selections->encode($data)]), true);
+                return $this->preview($r, $data, $quote, route('flights.search', ['origin' => $last->destination, 'destination' => $first->origin, 'date' => $data['return_date'], 'trip_type' => 'ROUND_TRIP', 'passenger_count' => 1, 'outbound' => $selections->encode($data)], false), true);
             }
         }
         $data['quoted_total'] = $quote['total'];
@@ -39,6 +46,7 @@ class TripController extends Controller
         return $this->preview($r, $data, $quote, '/trip/passengers?selection='.urlencode($selections->encode($data)));
     }
 
+    // Hiển thị báo giá và các chặng hành trình đã chọn.
     private function preview(Request $r, array $data, array $quote, string $continueUrl, bool $chooseReturn = false)
     {
         $view = compact('data', 'quote', 'continueUrl', 'chooseReturn');
@@ -52,6 +60,7 @@ class TripController extends Controller
         return response()->view('trip-preview', $view)->header('Cache-Control', 'no-store');
     }
 
+    // Chuẩn bị biểu mẫu hành khách/liên hệ từ lựa chọn và báo giá hành trình.
     public function passengers(Request $r, TripSelection $selections)
     {
         $r->validate(['selection' => 'required|string|max:10000']);
@@ -72,6 +81,7 @@ class TripController extends Controller
         return view('trip-passengers', ['quote' => $quote, 'selection' => $selection, 'data' => $data, 'priceChanged' => $priceChanged, 'countries' => TripDetails::COUNTRIES, 'requestKey' => old('idempotency_key', (string) Str::uuid())]);
     }
 
+    // Kiểm tra hành khách và tạo mã đặt chỗ cho hành trình.
     public function store(Request $r, TripSelection $selections, ReservationService $service)
     {
         $r->validate(['selection' => 'required|string|max:10000', 'idempotency_key' => 'required|uuid', 'consent' => 'accepted']);

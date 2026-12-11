@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Khai báo mô hình dữ liệu và quy tắc lưu loại hạ tầng.
+ */
 
 namespace App\Models;
 

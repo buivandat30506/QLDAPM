@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Kiểm tra thứ tự chặng, kết nối và tính hợp lệ của hành trình.
+ */
 
 namespace App\Modules\Booking;
 
@@ -6,6 +12,7 @@ use Carbon\Carbon;
 
 class TripItinerary
 {
+    // Kiểm tra thứ tự và khả năng nối chuyến của hành trình.
     public static function validate(string $type, array $flights, int $outboundCount): void
     {
         abort_unless(in_array($type, ['ONE_WAY', 'ROUND_TRIP'], true), 422, 'Chỉ hỗ trợ chuyến đi một chiều hoặc khứ hồi.');

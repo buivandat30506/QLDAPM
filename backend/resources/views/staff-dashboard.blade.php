@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 30/10/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị tổng quan điều hành theo vai trò nhân viên.
+--}}@extends('layouts.app')
 @section('title', 'Tổng quan điều hành · Airline Smart')
 @push('styles')
 <link rel="stylesheet" href="/dashboard.css">

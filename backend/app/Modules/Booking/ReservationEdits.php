@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 07/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Kiểm tra, gửi/duyệt và áp dụng sửa thông tin hành khách/liên hệ.
+ */
 
 namespace App\Modules\Booking;
 
@@ -12,11 +18,13 @@ use Illuminate\Support\Facades\Validator;
 
 final class ReservationEdits
 {
+    // Tạo mã đối chiếu phiên bản thông tin hành khách.
     public static function fingerprint(object $r, object $p): string
     {
         return hash('sha256', json_encode([$p->id, $p->name, $p->date_of_birth, $p->details, $r->contact_details], JSON_THROW_ON_ERROR));
     }
 
+    // Kiểm tra và chuẩn hóa thông tin hành khách cần sửa.
     private function input(array $data): array
     {
         $d = Validator::make($data, [
@@ -39,6 +47,7 @@ final class ReservationEdits
         return $d;
     }
 
+    // Lấy và khóa hành khách cùng mã đặt chỗ để chỉnh sửa.
     private function locked(string $id, callable $work): object
     {
         return DB::transaction(function () use ($id, $work) {
@@ -53,6 +62,7 @@ final class ReservationEdits
         }, 3);
     }
 
+    // Kiểm tra trạng thái đặt chỗ trước khi sửa thông tin hành khách.
     private function state(object $r, $bookings, array $person): string
     {
         abort_if($bookings->isEmpty(), 409, 'Mã đặt chỗ không còn vé được phép sửa.');
@@ -74,6 +84,7 @@ final class ReservationEdits
         return 'PENDING';
     }
 
+    // Gửi đề nghị sửa thông tin hành khách để kiểm tra.
     public function submit(User $u, string $id, array $data): object
     {
         Access::role($u, 'passenger');
@@ -103,6 +114,7 @@ final class ReservationEdits
         });
     }
 
+    // Chấp thuận hoặc từ chối đề nghị sửa thông tin hành khách.
     public function decide(User $u, string $id, bool $approve, string $note): object
     {
         Access::role($u, 'customer_service');
@@ -133,6 +145,7 @@ final class ReservationEdits
         });
     }
 
+    // Áp dụng thông tin hành khách đã được chấp thuận.
     private function apply(object $r, object $p, array $after, $bookings): void
     {
         $person = $after['passenger'];

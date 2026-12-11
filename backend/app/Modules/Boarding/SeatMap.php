@@ -1,9 +1,16 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Tạo sơ đồ ghế theo khoang, preset và sức chứa tàu bay.
+ */
 
 namespace App\Modules\Boarding;
 
 final class SeatMap
 {
+    // Kiểm tra số ghế có trong sơ đồ và khoang phù hợp sức chứa.
     public static function contains(string $seat, int $capacity, array|string|null $layout = null, ?string $fareClass = null): bool
     {
         if ($layout !== null) {
@@ -17,11 +24,13 @@ final class SeatMap
         return $index >= 0 && $index < $capacity;
     }
 
+    // Trả danh mục các cấu hình khoang ghế được hỗ trợ.
     public static function presets(): array
     {
         return ['LEGACY' => 'Sáu ghế mỗi hàng (cấu hình hiện có)', 'AUTO' => 'Theo loại tàu, có phân khoang', 'NARROW' => 'Thân hẹp: thương gia 2–2, phổ thông 3–3', 'WIDE' => 'Thân rộng: thương gia 1–2–1, phổ thông 3–3–3', 'REGIONAL' => 'Tàu khu vực: phổ thông 2–2'];
     }
 
+    // Tạo cấu hình khoang theo preset, loại tàu và sức chứa.
     public static function preset(string $preset, string $type, int $capacity): ?array
     {
         if ($preset === 'LEGACY') {
@@ -49,6 +58,7 @@ final class SeatMap
         return ['cabins' => $cabins];
     }
 
+    // Dựng các hàng ghế và trạng thái trên sơ đồ khoang.
     public static function rows(int $capacity, array|string|null $layout = null): array
     {
         if ($capacity < 1) {
@@ -104,6 +114,7 @@ final class SeatMap
         return $rows;
     }
 
+    // Lấy danh sách ghế hợp lệ của khoang theo sơ đồ/sức chứa.
     public static function seats(int $capacity, array|string|null $layout = null, ?string $fareClass = null): array
     {
         $cabin = match ($fareClass) {
@@ -122,6 +133,7 @@ final class SeatMap
         return $seats;
     }
 
+    // Chuẩn hóa hạng vé về khoang ghế phù hợp.
     public static function cabin(string $fareClass): string
     {
         return in_array($fareClass, ['BUSINESS', 'PREMIUM'], true) ? $fareClass : 'ECONOMY';

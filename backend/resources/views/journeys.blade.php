@@ -1,4 +1,9 @@
-@extends('layouts.app')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị danh sách hành trình của hành khách.
+--}}@extends('layouts.app')
 @section('content')<form method="get" action="/journeys" class="card-surface journey-filters mb-4" aria-label="Lọc lịch sử đặt vé">
     <div class="row g-3 align-items-end">
         <div class="col-md-6"><label class="form-label" for="journey-query">Mã đặt chỗ</label><input class="form-control" id="journey-query" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nhập mã đặt chỗ"></div>
@@ -6,7 +11,7 @@
         <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1">Lọc</button><a class="btn btn-outline-secondary" href="/journeys" aria-label="Xóa bộ lọc">×</a></div>
     </div>
 </form><div class="eyebrow">Không gian hành khách</div><h1>Hành trình của tôi</h1><p class="subtle">Theo dõi đặt chỗ, thanh toán và thẻ lên tàu bay.</p>
-<p><a class="btn btn-primary" href="/">Đặt chuyến đi</a></p>
+<p><a class="btn btn-primary" href="{{ route('flights.search', [], false) }}">Đặt chuyến đi</a></p>
 @foreach($reservations as $r)<article class="flight-card"><div><strong>Mã đặt chỗ {{ $r->reference }}</strong><div class="subtle">@if($r->trip_type==='ROUND_TRIP')<span class="round-trip-badge">Khứ hồi</span>@else{{ $r->trip_type==='ONE_WAY' ? 'Một chiều' : 'Chuyến đi đã lưu' }}@endif</div></div><div>{{ $reservationPassengers->get($r->id,collect())->count() }} hành khách · {{ $reservationSegments->get($r->id,collect())->count() }} chuyến bay</div><div>{{ \App\Support\Ui::money($r->total_amount) }}</div><a class="btn btn-outline-primary" href="/reservations/{{ $r->id }}">Xem mã đặt chỗ →</a></article>@endforeach
 {{ $reservations->links('pagination::bootstrap-5') }}
-@forelse($bookings as $b)<article class="flight-card"><div><strong>{{ $b->reference }}</strong><div class="badge-state status-{{ $b->status }} mt-2">{{ \App\Support\Ui::label($b->status) }}</div></div><div class="airport-code">{{ $b->flight->origin }} → {{ $b->flight->destination }}</div><div>{{ $b->flight->number }} · {{ \Carbon\Carbon::parse($b->flight->departure)->tz('Asia/Ho_Chi_Minh')->format('H:i d/m/Y') }}<div class="subtle">Ghế {{ $b->seat??'chưa chọn' }}</div></div><a class="btn btn-outline-primary" href="/journeys/{{ $b->id }}">Xem hành trình →</a></article>@empty @if($reservations->isEmpty())<div class="card-surface empty"><h2>Bạn chưa có hành trình nào</h2><p class="subtle">Chọn điểm đến và bắt đầu hành trình mới.</p><a class="btn btn-primary" href="/">Tìm chuyến bay</a></div>@endif @endforelse{{ $bookings->links('pagination::bootstrap-5') }}@endsection
+@forelse($bookings as $b)<article class="flight-card"><div><strong>{{ $b->reference }}</strong><div class="badge-state status-{{ $b->status }} mt-2">{{ \App\Support\Ui::label($b->status) }}</div></div><div class="airport-code">{{ $b->flight->origin }} → {{ $b->flight->destination }}</div><div>{{ $b->flight->number }} · {{ \Carbon\Carbon::parse($b->flight->departure)->tz('Asia/Ho_Chi_Minh')->format('H:i d/m/Y') }}<div class="subtle">Ghế {{ $b->seat??'chưa chọn' }}</div></div><a class="btn btn-outline-primary" href="/journeys/{{ $b->id }}">Xem hành trình →</a></article>@empty @if($reservations->isEmpty())<div class="card-surface empty"><h2>Bạn chưa có hành trình nào</h2><p class="subtle">Chọn điểm đến và bắt đầu hành trình mới.</p><a class="btn btn-primary" href="{{ route('flights.search', [], false) }}">Tìm chuyến bay</a></div>@endif @endforelse{{ $bookings->links('pagination::bootstrap-5') }}@endsection

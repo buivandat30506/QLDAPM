@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Yêu cầu/duyệt đổi chuyến và tiếp nhận kết quả thanh toán đổi vé.
+ */
 
 namespace App\Modules\Booking;
 
@@ -14,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 
 class ExchangeService
 {
+    // Tạo yêu cầu đổi chuyến sau khi kiểm tra đặt chỗ/hạng giá.
     public function request(User $u, array $data): object
     {
         Access::role($u, 'passenger');
@@ -60,6 +67,7 @@ class ExchangeService
         }, 3);
     }
 
+    // Chấp thuận hoặc từ chối yêu cầu đổi vé.
     public function decide(User $u, array $data): object
     {
         Access::role($u, 'finance');
@@ -109,14 +117,14 @@ class ExchangeService
         }, 3);
     }
 
+    // Áp dụng kết quả thanh toán cho yêu cầu đổi chuyến đang chờ.
     public static function paymentResult(object $target, string $status): void
     {
         $req = DB::table('exchange_requests')->where('target_booking_id', $target->id)->where('status', 'PROCESSING')->lockForUpdate()->first();
         if (! $req) {
             return;
         }
-        // Target inventory is already locked. Source state is frozen as EXCHANGE_PENDING;
-        // only this saga may advance it until payment resolves.
+        // Tồn chỗ chuyến mới đã khóa; chỉ luồng đổi vé này được cập nhật vé nguồn đang chờ thanh toán.
         $source = DB::table('bookings')->where('id', $req->source_booking_id)->lockForUpdate()->first();
         if ($source->status !== 'EXCHANGE_PENDING') {
             throw new \RuntimeException('Exchange source state mismatch');
@@ -134,6 +142,7 @@ class ExchangeService
         Audit::record('exchange.'.$state, $req->id, 'PROCESSING', $state);
     }
 
+    // Kiểm tra chuyến thay thế có tương thích các chặng còn lại trong PNR.
     private function validateGroupItinerary(object $booking, object $target, string $requestId): void
     {
         if (! ($booking->reservation_id ?? null)) {

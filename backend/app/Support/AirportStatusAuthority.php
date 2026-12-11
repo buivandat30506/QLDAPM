@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Xác định/phân công thẩm quyền trạng thái sân bay theo chức danh/phạm vi.
+ */
 
 namespace App\Support;
 
@@ -14,6 +20,7 @@ final class AirportStatusAuthority
 {
     public const POSITIONS = ['airport_director' => 'Giám đốc sân bay', 'system_director' => 'Giám đốc cấp hệ thống'];
 
+    // Lấy các sân bay/phạm vi mà tài khoản có thẩm quyền cập nhật trạng thái.
     public static function scopes(User $user): array
     {
         if ($user->disabled_at || ! in_array($user->role, array_diff(Access::ROLES, ['passenger']), true)
@@ -27,6 +34,7 @@ final class AirportStatusAuthority
             ->pluck('airport_scope')->all();
     }
 
+    // Kiểm tra thẩm quyền cập nhật trạng thái của một sân bay cụ thể.
     public static function canUpdate(User $user, string $airport): bool
     {
         $scopes = self::scopes($user);
@@ -34,6 +42,7 @@ final class AirportStatusAuthority
         return in_array('*', $scopes, true) || in_array($airport, $scopes, true);
     }
 
+    // Kiểm tra chức danh/phạm vi và lưu phân công thẩm quyền trạng thái.
     public static function assign(User $user, string $position, string $scope, string $reason, bool $active = true): void
     {
         Validator::make(compact('position', 'scope', 'reason'), [

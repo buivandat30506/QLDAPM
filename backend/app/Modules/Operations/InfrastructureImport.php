@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Đọc/kiểm tra CSV và áp dụng nhập hạ tầng theo sân bay.
+ */
 
 namespace App\Modules\Operations;
 
@@ -12,6 +18,7 @@ final class InfrastructureImport
 {
     public const COLUMNS = ['code', 'type_code', 'name', 'parent_code', 'technical_state', 'description', 'terminal_kind', 'terminal_scope', 'serves_departures', 'serves_arrivals', 'zone_function', 'counter_service', 'baggage_flow', 'taxiway_function', 'asset_reference', 'length_m', 'width_m', 'limitations', 'directions', 'compatibility_notes', 'gate_codes', 'stand_codes'];
 
+    // Kiểm tra tệp hạ tầng và chuẩn bị dữ liệu xem trước.
     public function preview(User $user, string $airport, string $path, string $source): array
     {
         Access::role($user, 'data_admin');
@@ -79,6 +86,7 @@ final class InfrastructureImport
         }
     }
 
+    // Kiểm tra và chuẩn hóa từng dòng dữ liệu hạ tầng nhập.
     private function input(string $airport, array $row, string $source): array
     {
         $db = DB::connection('ops');
@@ -108,6 +116,7 @@ final class InfrastructureImport
         return $data;
     }
 
+    // Lưu bộ hạ tầng đã được kiểm tra khi nhập tệp.
     public function commit(User $user, string $airport, array $rows, string $source): array
     {
         Access::role($user, 'data_admin');

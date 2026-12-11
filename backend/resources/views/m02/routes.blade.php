@@ -1,4 +1,9 @@
-@extends('m02.layout')
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 13/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị danh sách đường bay và các bộ lọc.
+--}}@extends('m02.layout')
 @section('title','Đường bay · Airline Smart')
 @section('heading','Đường bay')
 @section('actions')<a class="btn btn-primary" href="/workspace/catalog/routes/new">Thêm đường bay</a>@endsection

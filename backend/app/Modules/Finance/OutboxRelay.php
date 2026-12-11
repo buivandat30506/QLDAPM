@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày ghi nhận đóng góp: 06/11/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Chuyển tiếp sự kiện tài chính và cập nhật giao dịch có chống lặp.
+ */
 
 namespace App\Modules\Finance;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Str;
 
 class OutboxRelay
 {
+    // Lấy và chuyển tiếp các sự kiện đã đến hạn xử lý.
     public function drain(): int
     {
         $failed = 0;
@@ -57,12 +64,13 @@ class OutboxRelay
         return $failed;
     }
 
+    // Mô phỏng thu tiền khi được phép, ghi payment/sổ cái và phát sự kiện kết quả.
     private function capture(string $event, array $p): void
     {
         abort_unless(config('payments.simulator_enabled') && ! app()->environment('production'), 403, 'Payment simulator disabled');
         $db = DB::connection('finance');
         $db->transaction(function () use ($db, $event, $p) {
-            // Booking ID is the sandbox charge idempotency key, independent of delivery ID.
+            // Dùng mã đặt chỗ để ngăn thu tiền mô phỏng lặp, độc lập với mã gửi sự kiện.
             $db->table('payments')->insertOrIgnore([
                 'booking_id' => $p['booking_id'], 'amount' => $p['amount'], 'currency' => 'VND',
                 'status' => $p['scenario'] === 'approve' ? 'CAPTURED' : 'DECLINED', 'correlation_id' => $p['correlation_id'],
@@ -85,6 +93,7 @@ class OutboxRelay
         }, 3);
     }
 
+    // Tiếp nhận kết quả thanh toán, khóa tồn chỗ và cập nhật đặt chỗ/phát hành vé.
     private function complete(string $event, array $p): void
     {
         DB::transaction(function () use ($event, $p) {

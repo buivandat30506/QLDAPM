@@ -1,4 +1,9 @@
-<div class="infra-type-picker">
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 12/11/2026.
+Module: Module 1 – Quản lý cốt lõi/Khai thác.
+Chức năng: Hiển thị bộ chọn và tìm kiếm loại hạ tầng.
+--}}<div class="infra-type-picker">
     <label>{{ $pickerLabel }}<select class="form-select" name="{{ $pickerName }}" @required($pickerName === 'type')>
         <option value="">{{ $pickerName === 'type' ? 'Chọn loại…' : 'Tất cả loại trong phạm vi' }}</option>
         @foreach($types->groupBy('group_code') as $groupKey => $groupTypes)

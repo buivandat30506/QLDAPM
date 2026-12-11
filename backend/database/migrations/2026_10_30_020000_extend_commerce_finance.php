@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 30/10/2026.
+ * Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+ * Chức năng: Bổ sung dữ liệu hành lý, hỗ trợ hành khách và sổ cái tài chính.
+ */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Bổ sung dữ liệu hành lý, hỗ trợ hành khách và sổ cái tài chính.
     public function up(): void
     {
         Schema::table('inventory', function (Blueprint $t) {
@@ -93,6 +100,7 @@ return new class extends Migration
         });
     }
 
+    // Hoàn tác thay đổi cấu trúc dữ liệu khi đủ điều kiện.
     public function down(): void
     {
         foreach (['reconciliation_entries', 'reconciliation_runs', 'ledger_entries', 'refunds'] as $t) {

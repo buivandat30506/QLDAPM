@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 10/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Kiểm tra tương thích, trạng thái và sức chứa hạ tầng được phân bổ.
+ */
 
 namespace App\Modules\Operations;
 
@@ -9,11 +15,13 @@ use Illuminate\Support\Facades\Schema;
 
 class InfrastructureCompatibility
 {
+    // Kiểm tra bảng hạ tầng thống nhất đã có trong schema khai thác.
     public function ready(): bool
     {
         return Schema::connection('ops')->hasTable('airport_infrastructure');
     }
 
+    // Tạo liên kết hạ tầng thống nhất từ tài nguyên nguồn cũ và ngăn trùng mã.
     public function resourceCreated(int $id, ?User $user = null): void
     {
         if (! $this->ready()) {
@@ -35,6 +43,7 @@ class InfrastructureCompatibility
         }
     }
 
+    // Đồng bộ trạng thái hiệu lực tài nguyên sang hạ tầng và ghi audit.
     public function resourceActive(int $id, bool $active, ?User $user = null): void
     {
         if (! $this->ready()) {
@@ -49,6 +58,7 @@ class InfrastructureCompatibility
         }
     }
 
+    // Đồng bộ khu vực nguồn cũ sang hạ tầng, kiểm tra cha cùng sân bay và chống chu trình.
     public function areaWritten(int $id, ?User $user = null): void
     {
         if (! $this->ready()) {
@@ -80,7 +90,7 @@ class InfrastructureCompatibility
         if ($row->infrastructure_id) {
             $old = $db->table('airport_infrastructure')->where('id', $row->infrastructure_id)->lockForUpdate()->first();
             abort_unless($old->airport_code === $row->airport_code && $old->code === $row->code && $old->type_code === $row->type, 422, 'Không đổi định danh đã chuẩn hóa.');
-            // Validate the canonical graph too, including parents moved through M01.
+            // Kiểm tra cả quan hệ cha con chuẩn, kể cả các hạ tầng đã chuyển qua M01.
             app(InfrastructureService::class)->validate($data + ['technical_state' => $old->technical_state, 'description' => $old->description], $old);
             $db->table('airport_infrastructure')->where('id', $row->infrastructure_id)->update($data + ['version' => $old->version + 1]);
             Audit::record('infrastructure.updated', (string) $row->infrastructure_id, json_encode($before), json_encode(app(InfrastructureService::class)->snapshot((int) $row->infrastructure_id)), $user?->id, 'ops');
@@ -96,6 +106,7 @@ class InfrastructureCompatibility
         }
     }
 
+    // Tìm hạ tầng thống nhất từ tài nguyên hoặc khu vực cũ.
     private function source(int $id, User $user): void
     {
         if (Schema::connection('ops')->hasTable('infrastructure_sources')) {
@@ -103,6 +114,7 @@ class InfrastructureCompatibility
         }
     }
 
+    // Ngăn thay định danh khu vực nguồn cũ đã liên kết với hạ tầng thống nhất.
     public function assertAreaIdentity(object $old, array $data): void
     {
         if ($this->ready() && $old->infrastructure_id) {

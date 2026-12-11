@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Lập kế hoạch bay, xem trước/sinh chuyến và xử lý đợt duyệt/công bố.
+ */
 
 namespace App\Http\Controllers;
 
@@ -15,6 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class SchedulePlanningController extends Controller
 {
+    // Lấy đường bay, tàu bay và cổng dùng trong biểu mẫu lịch bay.
     private function choices(Request $r): array
     {
         $db = DB::connection('ops');
@@ -26,6 +33,7 @@ class SchedulePlanningController extends Controller
         return ['routes' => $routes->orderBy('r.origin')->orderBy('r.destination')->get(), 'aircraft' => $db->table('aircraft')->orderBy('registration')->get(['id', 'registration', 'type', 'status']), 'gates' => $db->table('airport_resources')->where('type', 'GATE')->where('active', true)->when(in_array($r->user()->role, Access::SCOPED, true), fn ($q) => $q->where('airport_code', $r->user()->airport_code))->orderBy('airport_code')->orderBy('code')->get(), 'airports' => $db->table('airports')->when(in_array($r->user()->role, Access::SCOPED, true), fn ($q) => $q->where('code', $r->user()->airport_code))->orderBy('code')->get(['code', 'name', 'timezone'])];
     }
 
+    // Lọc kế hoạch bay theo phạm vi và tiêu chí tìm kiếm.
     private function query(Request $r)
     {
         $query = DB::connection('ops')->table('flights as f')->join('airports as o', 'o.code', '=', 'f.origin')->join('airports as d', 'd.code', '=', 'f.destination')->join('aircraft as p', 'p.id', '=', 'f.aircraft_id')->select('f.*', 'o.timezone as origin_zone', 'd.timezone as destination_zone', 'o.name as origin_name', 'd.name as destination_name', 'p.registration');
@@ -36,6 +44,7 @@ class SchedulePlanningController extends Controller
         return $query;
     }
 
+    // Hiển thị danh sách kế hoạch và kết quả rà lịch bay.
     public function index(Request $r)
     {
         Access::role($r->user(), 'data_admin', 'operations', 'ops_manager');
@@ -153,6 +162,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($data) : view('m02.planning', $data);
     }
 
+    // Tiếp tục đợt rà lịch theo token và trả tiến độ/kết quả mới.
     public function continueCheck(Request $r, string $token)
     {
         $result = app(ScheduleReview::class)->advance($r->user(), $token);
@@ -160,6 +170,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($result) : redirect('/workspace/planning?'.http_build_query($result['filters'] + ['tab' => 'conflicts', 'check' => $token]));
     }
 
+    // Lưu trữ kế hoạch bay, giữ các chuyến và lịch sử đã phát sinh.
     public function archivePlan(Request $r, int $id)
     {
         $data = $r->validate(['version' => 'required|integer|min:1']);
@@ -168,6 +179,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($plan) : back()->with('message', 'Đã lưu trữ kế hoạch; giữ nguyên các chuyến đã tạo.');
     }
 
+    // Chuẩn bị form kế hoạch bay cùng danh mục đường bay/tàu/cổng.
     public function planForm(Request $r, ?int $id = null)
     {
         Access::role($r->user(), 'data_admin', 'operations', 'ops_manager');
@@ -176,6 +188,7 @@ class SchedulePlanningController extends Controller
         return view('m02.plan-form', compact('plan') + $this->choices($r));
     }
 
+    // Kiểm tra dữ liệu form và lưu kế hoạch bay theo dịch vụ lập lịch.
     public function savePlan(Request $r, ?int $id = null)
     {
         $result = app(SchedulePlanning::class)->save($r->user(), $r->all(), $id);
@@ -183,6 +196,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($result, $id ? 200 : 201) : redirect('/workspace/planning/plans/'.$result->id)->with('message', 'Đã lưu kế hoạch định kỳ. Chưa công bố chuyến bay.');
     }
 
+    // Tổng hợp kế hoạch, đường bay, múi giờ, chuyến sinh và audit để xem chi tiết.
     public function planShow(Request $r, int $id)
     {
         $plan = app(SchedulePlanning::class)->plan($r->user(), $id);
@@ -195,6 +209,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json(compact('plan', 'route', 'zones', 'occurrences', 'audit')) : view('m02.plan-detail', compact('plan', 'route', 'zones', 'occurrences', 'audit'));
     }
 
+    // Hiển thị các chuyến dự kiến sinh từ kế hoạch bay.
     public function preview(Request $r, int $id)
     {
         $data = $r->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from']);
@@ -203,6 +218,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($preview) : view('m02.generation-preview', $preview);
     }
 
+    // Phát sinh chuyến bay từ kế hoạch đã kiểm tra.
     public function generate(Request $r, int $id)
     {
         $data = $r->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from', 'version' => 'required|integer']);
@@ -211,6 +227,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($result) : redirect('/workspace/planning/plans/'.$id)->with('message', 'Đã tạo '.count($result['created']).' chuyến nháp; bỏ qua '.count($result['skipped']).' chuyến đã phát sinh.');
     }
 
+    // Tổng hợp dữ liệu chuyến bay và lịch sử đề nghị/cập nhật liên quan.
     public function showFlight(Request $r, int $id)
     {
         app(SchedulePlanning::class)->flight($r->user(), $id);
@@ -225,6 +242,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json(compact('flight', 'source', 'changes', 'history', 'createdEvent')) : view('m02.flight-detail', compact('flight', 'source', 'changes', 'history', 'actors', 'createdEvent') + $this->choices($r));
     }
 
+    // Chuẩn bị form tạo chuyến thủ công từ các lựa chọn đang được phép.
     public function newFlight(Request $r)
     {
         Access::role($r->user(), 'data_admin', 'operations');
@@ -232,6 +250,7 @@ class SchedulePlanningController extends Controller
         return view('m02.flight-form', $this->choices($r));
     }
 
+    // Kiểm tra và tạo chuyến bay thủ công theo quy tắc lập lịch.
     public function createFlight(Request $r)
     {
         Access::role($r->user(), 'data_admin', 'operations');
@@ -250,6 +269,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($result, 201) : redirect('/workspace/planning/flights/'.$result->id)->with('message', 'Đã tạo lịch nháp. Chưa công bố.');
     }
 
+    // Kiểm tra hoặc áp dụng thao tác trên một đợt chuyến, giữ kết quả từng dòng.
     public function batch(Request $r)
     {
         $data = $r->validate(['action' => 'required|in:submit,publish', 'flight_ids' => 'required|array|min:1|max:31', 'flight_ids.*' => 'required|integer|distinct', 'apply' => 'nullable|boolean']);
@@ -259,6 +279,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json($payload) : view('m02.batch-review', $payload);
     }
 
+    // Gửi đề nghị chỉnh chuyến bay và giữ dấu vết phiên bản nguồn.
     public function proposeEdit(Request $r, int $id)
     {
         $change = app(SchedulePlanning::class)->proposeEdit($r->user(), $id, $r->all());
@@ -266,6 +287,7 @@ class SchedulePlanningController extends Controller
         return $r->expectsJson() ? response()->json(['id' => $change], 201) : back()->with('message', 'Đã gửi đề nghị sửa lịch; cần người duyệt độc lập.');
     }
 
+    // Duyệt đề nghị sửa chuyến sau khi kiểm tra người duyệt và phiên bản.
     public function approveEdit(Request $r, int $id)
     {
         app(SchedulePlanning::class)->approveEdit($r->user(), $id);

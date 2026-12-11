@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 13/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Tra cứu chuyến khai thác, tài nguyên, tổ bay và lịch sử thực tế.
+ */
 
 namespace App\Http\Controllers;
 
@@ -8,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class FlightOperationsController extends Controller
 {
+    // Lọc truy vấn chuyến theo phạm vi khai thác của nhân viên.
     private function query(Request $r)
     {
         Access::role($r->user(), 'operations', 'ops_manager');
@@ -15,6 +22,7 @@ class FlightOperationsController extends Controller
         return DB::connection('ops')->table('flights as f')->join('airports as o', 'o.code', '=', 'f.origin')->join('airports as d', 'd.code', '=', 'f.destination')->join('aircraft as a', 'a.id', '=', 'f.aircraft_id')->whereNotIn('f.status', ['DRAFT', 'PENDING'])->select('f.*', 'o.timezone as origin_zone', 'd.timezone as destination_zone', 'a.registration')->when(in_array($r->user()->role, Access::SCOPED, true), fn ($q) => $q->where('f.origin', $r->user()->airport_code));
     }
 
+    // Hiển thị danh sách chuyến bay phục vụ điều hành.
     public function index(Request $r)
     {
         $r->validate(['q' => 'nullable|string|max:100', 'flight_id' => 'nullable|integer', 'flight_ids' => 'nullable|array|max:31', 'flight_ids.*' => 'integer|min:1', 'page' => 'nullable|integer|min:1']);
@@ -33,6 +41,7 @@ class FlightOperationsController extends Controller
         return $r->expectsJson() ? response()->json($flights) : view('m02.operations', compact('flights'));
     }
 
+    // Hiển thị trạng thái và thời gian khai thác của chuyến.
     public function show(Request $r, int $id)
     {
         $flight = $this->query($r)->where('f.id', $id)->first() ?? abort(404);

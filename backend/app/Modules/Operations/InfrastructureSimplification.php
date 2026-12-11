@@ -1,4 +1,10 @@
 <?php
+/**
+ * Người phụ trách: Lê Đức Toàn.
+ * Ngày thực hiện: 12/11/2026.
+ * Module: Module 1 – Quản lý cốt lõi/Khai thác.
+ * Chức năng: Thu gọn danh mục hạ tầng có kiểm tra trước, fingerprint và rollback.
+ */
 
 namespace App\Modules\Operations;
 
@@ -13,6 +19,7 @@ class InfrastructureSimplification
 {
     public const NEW_PROFILES = ['terminals', 'zones', 'counters', 'taxiways'];
 
+    // Kiểm tra điều kiện và xung đột trước khi thu gọn dữ liệu.
     public function preflight(): array
     {
         $db = DB::connection('ops');
@@ -89,6 +96,7 @@ class InfrastructureSimplification
         return $rows->all();
     }
 
+    // Tạo mã đối chiếu dữ liệu hạ tầng trước khi tinh gọn.
     public function fingerprint(): string
     {
         $db = DB::connection('ops');
@@ -108,6 +116,7 @@ class InfrastructureSimplification
         return hash_final($hash);
     }
 
+    // Tinh gọn danh mục hạ tầng theo phương án đã kiểm tra.
     public function apply(): void
     {
         $db = DB::connection('ops');
@@ -148,6 +157,7 @@ class InfrastructureSimplification
         }, 3);
     }
 
+    // Khôi phục dữ liệu sau khi kiểm tra mã đối chiếu của bản lưu.
     public function rollback(): void
     {
         $db = DB::connection('ops');

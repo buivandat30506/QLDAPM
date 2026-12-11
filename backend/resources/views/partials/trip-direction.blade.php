@@ -1,4 +1,9 @@
-@php
+{{--
+Người phụ trách: Phan Ngọc Vinh.
+Ngày thực hiện: 06/11/2026.
+Module: Module 2 – Hành khách/Booking/Vé và phụ thuộc.
+Chức năng: Hiển thị các chặng của một chiều hành trình.
+--}}@php
     $ui=\App\Support\Ui::class;
     $firstLeg=$direction[0]->flight;
     $lastLeg=$direction[count($direction)-1]->flight;
