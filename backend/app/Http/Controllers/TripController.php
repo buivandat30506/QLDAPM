@@ -37,7 +37,7 @@ class TripController extends Controller
                 abort_unless(! empty($data['return_date']) && $data['return_date'] >= Carbon::parse($first->departure)->tz('Asia/Ho_Chi_Minh')->toDateString(), 422, 'Vui lòng chọn ngày về hợp lệ.');
                 $data['quoted_total'] = $quote['total'];
 
-                return $this->preview($r, $data, $quote, '/?'.http_build_query(['origin' => $last->destination, 'destination' => $first->origin, 'date' => $data['return_date'], 'trip_type' => 'ROUND_TRIP', 'passenger_count' => 1, 'outbound' => $selections->encode($data)]), true);
+                return $this->preview($r, $data, $quote, route('flights.search', ['origin' => $last->destination, 'destination' => $first->origin, 'date' => $data['return_date'], 'trip_type' => 'ROUND_TRIP', 'passenger_count' => 1, 'outbound' => $selections->encode($data)], false), true);
             }
         }
         $data['quoted_total'] = $quote['total'];

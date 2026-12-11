@@ -11,3 +11,28 @@ __pycache__/
 
 /backups/
 /docs/sources/
+
+# Công cụ, kiểm thử và gói cấu hình chỉ dùng nội bộ
+/.dockerignore
+/.env.example
+/.github/
+/README.md.txt
+/backend/.editorconfig
+/backend/.gitattributes
+/backend/.styleci.yml
+/backend/CHANGELOG.md
+/backend/README.md
+/backend/phpunit.xml
+/backend/tests/
+/backend/tools/
+/backend/storage/app/private/demo/
+/compose*.yaml
+/docker/
+/docs/*
+!/docs/single-database.md
+/iot/
+/playwright.config.js
+/scripts/*
+!/scripts/xampp.ps1
+!/scripts/sync-frontend.mjs
+/tests/

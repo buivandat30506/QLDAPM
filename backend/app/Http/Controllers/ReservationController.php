@@ -36,7 +36,7 @@ class ReservationController extends Controller
             return redirect('/trip/select?'.http_build_query($query));
         }
 
-        return redirect('/?'.http_build_query($query));
+        return redirect()->route('flights.search', $query);
     }
 
     // Tạo mã đặt chỗ và giữ chỗ cho hành trình.

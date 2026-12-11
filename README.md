@@ -6,11 +6,11 @@ Phạm vi hiện tại tập trung **M01–M03, Dashboard và Đặt chuyến đ
 
 Bộ local dùng một database `airline`; bản chuyển đổi ngày 14/11/2026 ghi nhận 84 bảng sau tinh gọn. Đây là số liệu lịch sử, không phải kiểm kê mới. Xem [mô hình lưu trữ, ánh xạ bảng và cách khôi phục](docs/single-database.md).
 
-Để chuẩn bị demo, đối chiếu luồng và vai trò ở phần dưới, [định nghĩa route](backend/routes/web.php), [màn hình](backend/resources/views) và [kiểm thử trình duyệt](tests/e2e). Chỉ trình bày chức năng khả dụng; danh mục 20 phân hệ là định hướng thiết kế.
+Để chuẩn bị demo, đối chiếu các luồng và vai trò ở phần dưới với [định nghĩa route](backend/routes/web.php) và [màn hình](backend/resources/views). Chỉ trình bày chức năng khả dụng; danh mục 20 phân hệ là định hướng thiết kế.
 
 Khách hàng đăng nhập được đưa đến **Trang chủ** (`/home`); nếu đang đặt vé dở, đăng nhập quay lại bước đó. Trang chủ lấy thông tin theo tài khoản hiện hành. [Xử lý trang chủ](backend/app/Http/Controllers/HomeController.php) là nguồn tham chiếu; không dẫn tới bộ ảnh thiết kế chưa có trong gói.
 
-Trang **Đặt chuyến đi** (`/`) hỗ trợ tìm và lọc chuyến theo [logic tìm chuyến](backend/app/Modules/Flights/FlightSearch.php). Luồng Một chiều/Khứ hồi đi qua chọn chuyến, thông tin hành khách/liên hệ và thanh toán; xem [xử lý hành trình](backend/app/Http/Controllers/TripController.php). Đây là tham chiếu triển khai, không phải tài liệu đặc tả hoặc chứng nhận đã kiểm thử mọi tổ hợp bộ lọc.
+Trang **Đặt chuyến đi** (`/flights`) hỗ trợ tìm và lọc chuyến theo [logic tìm chuyến](backend/app/Modules/Flights/FlightSearch.php). Luồng Một chiều/Khứ hồi đi qua chọn chuyến, thông tin hành khách/liên hệ và thanh toán; xem [xử lý hành trình](backend/app/Http/Controllers/TripController.php). Đây là tham chiếu triển khai, không phải tài liệu đặc tả hoặc chứng nhận đã kiểm thử mọi tổ hợp bộ lọc.
 
 Mỗi lần đặt chỉ dành cho **1 hành khách**, thanh toán cho hành trình; vé/ghế/QR gắn với từng chuyến. PNR cũ được giữ theo dữ liệu hiện có. [Xử lý đặt chỗ](backend/app/Http/Controllers/ReservationController.php) và [cấu hình khoang khách](backend/app/Http/Controllers/CabinController.php) là mã tham chiếu; một số màn hình quản trị độc lập vẫn chịu giới hạn phạm vi.
 
@@ -28,23 +28,50 @@ Giao diện dùng trạng thái và tên nghiệp vụ tiếng Việt. Các mã 
 
 Gói nguồn hiện không kèm bộ ảnh `docs/screenshots`; minh chứng của các lần kiểm thử nằm trong bộ hồ sơ QA đi kèm, với Run ID và định danh nguồn riêng.
 
+## Cài đặt lần đầu
+
+Cần XAMPP với PHP 8.4.1 trở lên, Composer 2 và Node.js kèm npm. Các lệnh dưới đây dùng XAMPP tại `C:\xampp`.
+
+Tại thư mục chứa `package.json`, cài thư viện và tạo tài sản giao diện.
+
+```powershell
+npm ci --omit=dev
+npm run assets
+
+$env:Path = "C:\xampp\php;$env:Path"
+Set-Location backend
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+composer install --no-dev
+```
+
+Bật MySQL trong XAMPP, tạo database trống `airline` và điền thông tin kết nối vào `backend/.env`. Từ thư mục `backend`, tạo khóa riêng và khởi tạo schema cho lần cài mới.
+
+```powershell
+php artisan key:generate
+php artisan migrate --seed
+php artisan airline:user admin@airline.test --role=admin
+Set-Location ..
+```
+
+Lệnh tạo quản trị viên sẽ hỏi mật khẩu. Nếu đã có bản sao dữ liệu của nhóm, khôi phục vào một database riêng theo [hướng dẫn database chung](docs/single-database.md) và dùng khóa ứng dụng tương ứng nếu bản sao có dữ liệu cần giải mã. Database mới chỉ có cấu trúc và dữ liệu nền, chưa có lịch bay vận hành.
+
 ## Khởi động hằng ngày
 
 1. Mở XAMPP Control Panel, bật **MySQL**.
 2. Tại thư mục dự án chạy:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 start
+npm run dev
 ```
 
 Mở http://localhost:8000. Script chạy web, worker nghiệp vụ và worker email bằng PHP XAMPP, ở nền. Không cần Apache để chạy web cổng 8000. Bật thêm Apache nếu muốn mở http://localhost/phpmyadmin để xem database.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 status
-powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 stop
+npm run dev:status
+npm run dev:stop
 ```
 
-Lệnh stop chỉ dừng các tiến trình PHP do script tạo, kiểm tra PID, đường dẫn PHP và thời điểm khởi động; MySQL XAMPP vẫn chạy. Chạy start nhiều lần không tạo worker trùng. Nếu XAMPP nằm ở chỗ khác, thêm `-Xampp 'D:\xampp'` cho cả start/status/stop.
+Lệnh `npm run dev:stop` dừng các tiến trình PHP do script quản lý. MySQL vẫn chạy. Nếu XAMPP nằm ở nơi khác, thay đường dẫn `C:\xampp` trong các lệnh `dev`, `dev:status` và `dev:stop` của `package.json`.
 
 
 [Database chung airline: cấu hình, tên bảng và sao lưu](docs/single-database.md)
@@ -52,10 +79,6 @@ Lệnh stop chỉ dừng các tiến trình PHP do script tạo, kiểm tra PID,
 ## Khởi tạo người quản trị và dữ liệu kinh doanh
 
 Lệnh [tạo dữ liệu chuyến bay mô phỏng](backend/app/Console/Commands/DemoFlights.php) là công cụ chuẩn bị fixture, không phải bước khởi động hằng ngày. Không tự chạy lệnh bổ sung dữ liệu trên database đang làm việc.
-
-Khi chuyển sang máy mới, chuẩn bị PHP/Composer/Node dependencies và bản sao MariaDB riêng; gói mã nguồn không phải bộ cài tự chứa. [Script demo cũ](scripts/demo.py) thuộc luồng cài đặt khác; không chạy với cấu hình XAMPP hiện hành. Xem [hướng dẫn database chung và khôi phục vào database mới](docs/single-database.md).
-
-Bản local đã có quản trị viên đầu tiên với credential ngẫu nhiên trong `backend/.env` (`LOCAL_ADMIN_EMAIL`, `LOCAL_ADMIN_PASSWORD`). Đăng nhập và đổi mật khẩu tạm thời. Setup không đặt lại tài khoản đã tồn tại. Có thể chủ động khởi tạo tài khoản ngoài local bằng CLI `php artisan airline:user EMAIL --role=admin` với mật khẩu nhập ẩn.
 
 Sau đó đăng nhập, tạo tài khoản nhân viên trong **Quản lý tài khoản**. Các vai trò và sân bay được chọn từ danh sách; nhân viên đổi mật khẩu tạm thời khi đăng nhập lần đầu. Khách hàng tự đăng ký tài khoản, không tự cấp quyền nhân viên.
 
@@ -67,14 +90,12 @@ Runtime XAMPP ghi email đăng ký/OTP/khôi phục mật khẩu vào `backend/s
 
 Chuyển khoản chỉ xuất vé sau khi tài chính đối chiếu sao kê. VNPay/MoMo chỉ xác nhận bằng IPN đã kiểm tra chữ ký/số tiền. Hoàn tiền thật qua chuyển khoản ngân hàng: tài chính phê duyệt và người khác xác nhận chi; chưa có hoàn tự động vào ví/thẻ. Worker ghi nhận từng bước, thử lại khi mất kết nối và chống xử lý trùng.
 
-## Kiểm thử và sao lưu
+## Kiểm tra kết nối
 
 ```powershell
-cd backend
-E:\xampp\php\php.exe tools\verify-xampp.php
-E:\xampp\php\php.exe vendor\phpunit\phpunit\phpunit tests\Unit\DatabaseTopologyTest.php
+Invoke-RestMethod http://localhost:8000/health/ready
 ```
 
-Lệnh verify chỉ đọc dữ liệu, kiểm tra đủ bảng và khóa ngoại. Kiểm thử readiness dùng mock, không sửa database. Feature test chỉ chạy bằng user/database `airline_test`, không dùng database làm việc `airline`. Bản sao SQL mới và bằng chứng đối chiếu nằm trong `backups/single-database-20261114-095622/` (Git ignore). Xem [chi tiết cấu hình và khôi phục](docs/single-database.md).
+Ứng dụng trả về `status: ok` khi kết nối và schema đáp ứng yêu cầu khởi động. Bộ kiểm thử, công cụ nội bộ và bản sao cơ sở dữ liệu được nhóm lưu riêng. Xem [chi tiết cấu hình và khôi phục](docs/single-database.md).
 
-[Kiểm thử trình duyệt](tests/e2e) · [Kiểm thử backend](backend/tests) · [Bootstrap ứng dụng](backend/bootstrap/app.php) · [Migration/schema](backend/database/migrations) · [Kiểm soát quyền](backend/app/Modules/Shared/Access.php) · [Route HTTP/API](backend/routes/web.php) · [Phạm vi màn hình](backend/app/Support/ReleaseScope.php). Các liên kết này trỏ mã/kiểm thử có trong gói; không thay thế ERD, đặc tả API hoặc báo cáo thực thi độc lập.
+[Bootstrap ứng dụng](backend/bootstrap/app.php) · [Migration/schema](backend/database/migrations) · [Kiểm soát quyền](backend/app/Modules/Shared/Access.php) · [Route HTTP/API](backend/routes/web.php) · [Phạm vi màn hình](backend/app/Support/ReleaseScope.php).

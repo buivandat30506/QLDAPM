@@ -2,6 +2,9 @@
   "name": "airline-smart",
   "private": true,
   "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File .\\scripts\\xampp.ps1 start -Xampp C:\\xampp",
+    "dev:status": "powershell -ExecutionPolicy Bypass -File .\\scripts\\xampp.ps1 status -Xampp C:\\xampp",
+    "dev:stop": "powershell -ExecutionPolicy Bypass -File .\\scripts\\xampp.ps1 stop -Xampp C:\\xampp",
     "assets": "node scripts/sync-frontend.mjs",
     "test:e2e": "playwright test"
   },

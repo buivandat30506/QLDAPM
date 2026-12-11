@@ -7,10 +7,10 @@ Từ 14/11/2026, ứng dụng dùng duy nhất database **`airline`** tại `127
 Bật **MySQL** trong XAMPP, tại thư mục dự án chạy:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\xampp.ps1 start
+npm run dev
 ```
 
-Mở http://localhost:8000. Dùng `status` hoặc `stop` thay cho `start` để kiểm tra hoặc dừng các tiến trình PHP. Apache chỉ cần bật nếu muốn xem http://localhost/phpmyadmin. PHP đang dùng là `E:\xampp\php\php.exe` (8.5.12).
+Mở http://localhost:8000. Dùng `npm run dev:status` để kiểm tra và `npm run dev:stop` để dừng. Apache chỉ cần bật khi dùng http://localhost/phpmyadmin. Xem [hướng dẫn cài đặt lần đầu](../README.md#cài-đặt-lần-đầu) để cấu hình PHP và MySQL.
 
 ## Cấu hình và cách làm việc về sau
 
@@ -80,9 +80,6 @@ Ba database `airline_ops`, `airline_commerce`, `airline_finance` hiện chỉ l�
 
 ```powershell
 Invoke-RestMethod http://localhost:8000/health/ready
-cd backend
-E:\xampp\php\php.exe tools\verify-xampp.php
-E:\xampp\php\php.exe vendor\phpunit\phpunit\phpunit tests\Unit\DatabaseTopologyTest.php tests\Unit\DomainStorageTest.php
 ```
 
 Readiness yêu cầu ba kết nối cùng database và đầy đủ các bảng nghiệp vụ/nhật ký tương ứng. Unit test dùng mock/SQL compilation. Feature test được chặn nếu user hoặc database khác `airline_test`; phần dọn dữ liệu test làm một lần cho mỗi database vật lý và không áp dụng lại ánh xạ lên tên bảng vật lý.

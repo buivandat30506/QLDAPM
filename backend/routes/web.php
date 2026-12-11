@@ -27,7 +27,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PortalController::class, 'flights']);
+Route::get('/', [HomeController::class, 'index'])->name('landing');
+Route::get('/flights', [PortalController::class, 'flights'])->name('flights.search');
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/plan', [ReservationController::class, 'plan']);
 Route::get('/trip/select', [TripController::class, 'select']);
